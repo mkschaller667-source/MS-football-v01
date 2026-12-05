@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ED1C24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>1. FC Köln Live & Tabelle – Profi-Herren Matchcenter</title>
+  <style>
+    /* =========================================================================
+       KOMPLETT EIGENSTÄNDIGES MATERIAL-3-DESIGN OHNE EXTERNE CDN-ABHÄNGIGKEITEN
+       ========================================================================= */
+    :root {
+      --fc-red: #ED1C24;
+      --fc-red-dark: #B91219;
+      --fc-red-soft: #FEF2F2;
+      --fc-red-border: #FECACA;
+      --bg-outer: #0F172A;
+      --bg-app: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border-light: #E5E7EB;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Container (Vollbild auf Handy, Smartphone-Rahmen auf Desktop) */
+    #app {
+      width: 100%;
+      height: 100dvh;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 16px;
+      }
+      #app {
+        width: 430px;
+        height: 860px;
+        border-radius: 36px;
+        border: 10px solid #1E293B;
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    /* Top App Bar */
+    .top-bar {
+      background: linear-gradient(135deg, #ED1C24 0%, #C81017 100%);
+      color: #FFFFFF;
+      padding: 10px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+      z-index: 20;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* Weißes abgerundetes Wappen-Badge im Header für das offizielle 1. FC Köln Logo */
+    .logo-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      background-color: #FFFFFF;
+      border: 2px solid #FECACA;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 2px;
+      overflow: hidden;
+    }
+
+    .brand-titles {
+      min-width: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .league-pill {
+      font-size: 10px;
+      font-weight: 900;
+      background-color: #FFFFFF;
+      color: var(--fc-red);
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #FEE2E2;
+      font-weight: 500;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .refresh-btn {
+      background-color: #FFFFFF;
+      color: var(--fc-red);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinning {
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* Status-Leiste (ohne manuellen 2.-Liga-Button) */
+    .status-bar {
+      background-color: #0F172A;
+      color: #E2E8F0;
+      padding: 6px 14px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #1E293B;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .status-dot.live {
+      background-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+
+    .status-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .season-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Hauptbereich */
+    #mainContent {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      padding-bottom: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* =========================================================================
+       EINHEITLICHE KARTEN-ARCHITEKTUR FÜR ALLE STARTSEITEN-BLÖCKE
+       ========================================================================= */
+    .unified-card {
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .uc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .uc-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .uc-accent {
+      width: 4px;
+      height: 15px;
+      border-radius: 999px;
+      background-color: var(--fc-red);
+      flex-shrink: 0;
+    }
+
+    .uc-accent.amber {
+      background-color: #D97706;
+    }
+
+    .uc-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .uc-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: #F1F5F9;
+      color: #334155;
+      border: 1px solid #E2E8F0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .uc-pill.live {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border-color: #FCD34D;
+    }
+
+    .uc-pill.red {
+      background-color: #FEF2F2;
+      color: #DC2626;
+      border-color: #FECACA;
+    }
+
+    .uc-pill.amber {
+      background-color: #FFFBEB;
+      color: #B45309;
+      border-color: #FDE68A;
+    }
+
+    /* Einheitliche einzeilige Haupt-Box in allen Karten */
+    .uc-main-box {
+      background-color: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 11px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .uc-side-left {
+      flex: 1;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .uc-side-right {
+      flex: 1;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .team-fc {
+      color: var(--fc-red);
+    }
+
+    /* Einheitliche Zentrums-Box (min-width: 96px, nicht-umbrechend für 10 : 10 oder Sa. 12.12. • 15:30) */
+    .uc-center-box {
+      min-width: 96px;
+      padding: 6px 10px;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .uc-center-box.light {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      border: 1.5px solid #CBD5E1;
+      font-size: 11.5px;
+      padding: 6px 8px;
+    }
+
+    /* Torschützen-Zeile in der Spiel-Karte */
+    .uc-goals {
+      border-top: 1px solid #F1F5F9;
+      padding-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .uc-goal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #475569;
+    }
+
+    /* Rote Platzierungs-Badge-Box links in Karte 2 */
+    .uc-rank-left-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .uc-rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--fc-red);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(237, 28, 36, 0.25);
+    }
+
+    /* Einheitliche Fußzeile mit Datum/Ort & Direktlink */
+    .uc-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .uc-meta {
+      font-size: 11px;
+      color: #64748B;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .uc-link {
+      background: none;
+      border: none;
+      color: var(--fc-red);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 2px 0;
+    }
+
+    .uc-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Weitere Karten & Sub-Views */
+    .card {
+      background-color: var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .card-pad {
+      padding: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .btn-primary {
+      background-color: var(--fc-red);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .action-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Filter Tabs */
+    .filter-pills {
+      display: flex;
+      background-color: #E2E8F0;
+      padding: 3px;
+      border-radius: 12px;
+      gap: 2px;
+    }
+
+    .filter-pill {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Spieltagsliste & Relegations-Box im Spieltags-Tab */
+    .relegation-section {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 1px solid #FCD34D;
+      border-radius: 16px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .relegation-section.fc-alert {
+      background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+      border: 1.5px solid var(--fc-red);
+      box-shadow: 0 3px 12px rgba(237, 28, 36, 0.14);
+    }
+
+    .relegation-leg {
+      background-color: #FFFFFF;
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+
+    .relegation-section.fc-alert .relegation-leg {
+      border-color: #FECACA;
+    }
+
+    .md-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 11px 12px;
+      cursor: pointer;
+    }
+
+    .md-card.current {
+      border-color: var(--fc-red);
+      box-shadow: 0 0 0 1px rgba(237, 28, 36, 0.2);
+    }
+
+    .md-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .md-datetime {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .md-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .md-team {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .md-team.team-home {
+      text-align: right;
+    }
+
+    .md-team.team-away {
+      text-align: left;
+    }
+
+    .md-score {
+      min-width: 96px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .md-score.pending {
+      background-color: #F1F5F9;
+      color: #1E293B;
+      border: 1px solid #CBD5E1;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    /* Tabelle mit Marktwert-Spalte */
+    .table-controls {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background-color: #F1F5F9;
+      color: #334155;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .md-select {
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .table-wrap {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    th {
+      background-color: #F8FAFC;
+      color: #64748B;
+      font-weight: 800;
+      padding: 9px 5px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    td {
+      padding: 9px 5px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    tr.fc-row {
+      background-color: var(--fc-red-soft);
+      color: var(--fc-red);
+      font-weight: 800;
+    }
+
+    /* Ticker & Pokal Karten */
+    .ticker-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ext-card {
+      display: block;
+      text-decoration: none;
+      border-radius: 16px;
+      padding: 11px 12px;
+      border: 1px solid var(--border-light);
+      background-color: #FFFFFF;
+      color: var(--text-main);
+    }
+
+    .ext-card.dark {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+
+    .ext-card.red {
+      background-color: var(--fc-red);
+      color: #FFFFFF;
+      border-color: var(--fc-red);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      background-color: #FFFFFF;
+      border-top: 1px solid var(--border-light);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: #64748B;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 2px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--fc-red);
+      background-color: var(--fc-red-soft);
+      font-weight: 800;
+    }
+
+    /* Snackbar */
+    #snackbar {
+      position: absolute;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      width: 90%;
+      max-width: 390px;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    #snackbar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <!-- Top App Bar mit offiziellem 1. FC Köln Vereinswappen -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="logo-badge" title="1. FC Köln – Offizielles Vereinswappen">
+          <svg viewBox="0 0 120 132" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="1. FC Köln Wappen">
+            <defs>
+              <clipPath id="fcInnerCircle">
+                <circle cx="42" cy="88" r="32" />
+              </clipPath>
+            </defs>
+
+            <!-- 1. ROTER DOPPELKREIS MIT WEISSEM HINTERGRUND UNTEN LINKS -->
+            <circle cx="42" cy="88" r="37" fill="#FFFFFF" stroke="#ED1C24" stroke-width="4.2" />
+            <circle cx="42" cy="88" r="32.2" fill="#FFFFFF" stroke="#ED1C24" stroke-width="1.8" />
+
+            <!-- Inneres des Wappenkreises: Kölner Dom, rote Flächen & weiße diagonal ansteigende Banderole -->
+            <g clip-path="url(#fcInnerCircle)">
+              <rect x="8" y="54" width="68" height="68" fill="#ED1C24" />
+              <polygon points="24,84 31,56 38,82 45,56 52,82 56,82 56,122 24,122" fill="#FFFFFF" />
+              <polygon points="25,84 31,57 37,82 45,57 51,82 54,122 25,122" fill="#18181B" />
+              <polygon points="4,83 80,69 80,87 4,101" fill="#FFFFFF" />
+              <text x="41" y="90" transform="rotate(-10.5 41 90)" text-anchor="middle" fill="#ED1C24" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="14.5" letter-spacing="0.3">1.FC</text>
+              <text x="40" y="109" transform="rotate(-10.5 40 109)" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, sans-serif" font-weight="900" font-size="10.2" letter-spacing="0.4">KÖLN</text>
+            </g>
+
+            <!-- 2. STEIGENDER SCHWARZ-WEISS GESCHECKTER GEISSBOCK HENNES -->
+            <g stroke="#18181B" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 41,24 C 45,12 53,6 60,4 C 57,11 51,18 47,26 Z" fill="#FFFFFF" stroke-width="2.1" />
+              <path d="M 36,24 C 38,11 45,4 52,2 C 50,9 45,17 42,26 Z" fill="#FFFFFF" stroke-width="2.2" />
+              <path d="M 40,14 L 44,15 M 43,9 L 47,10" stroke="#18181B" stroke-width="1.4" />
+              <path d="M 33,24 L 26,18 L 31,28 Z" fill="#FFFFFF" stroke-width="2" />
+              <path d="M 35,24
+                       C 30,27 28,33 30,39
+                       C 32,42 36,42 39,40
+                       L 41,45
+                       C 35,47 28,50 23,54
+                       L 21,57 L 26,57 L 34,52 L 42,50
+                       C 37,53 31,56 26,60
+                       L 25,63 L 30,62 L 42,55
+                       C 47,63 57,72 72,77
+                       C 78,85 83,96 87,110
+                       L 85,115 L 90,115 L 91,108
+                       C 89,97 86,88 83,81
+                       C 88,90 93,100 97,112
+                       L 96,117 L 101,116 L 101,109
+                       C 97,94 92,81 87,70
+                       C 93,68 98,64 102,60
+                       C 97,59 92,61 88,63
+                       C 86,52 77,42 63,38
+                       C 56,36 51,32 48,26
+                       L 54,20 L 46,23 Z"
+                    fill="#FFFFFF" stroke-width="2.4" />
+              <path d="M 49,33 C 54,35 58,39 56,44 C 52,44 48,40 49,33 Z" fill="#18181B" stroke="none" />
+              <path d="M 63,39 C 72,42 80,49 83,59 C 77,61 71,57 68,51 C 64,53 60,50 61,45 Z" fill="#18181B" stroke="none" />
+              <path d="M 74,64 C 78,63 82,66 80,70 C 76,71 72,68 74,64 Z" fill="#18181B" stroke="none" />
+              <path d="M 81,74 C 86,78 90,86 93,96 L 89,97 C 86,88 82,81 79,76 Z" fill="#18181B" stroke="none" />
+              <path d="M 50,53 C 56,57 63,63 70,69 L 67,72 C 59,66 53,60 48,55 Z" fill="#18181B" stroke="none" />
+              <path d="M 32,41 L 31,49 L 35,45 L 37,50 L 38,41 Z" fill="#18181B" stroke-width="1.3" />
+              <circle cx="35" cy="29" r="1.6" fill="#18181B" stroke="none" />
+              <path d="M 29,37 L 32,38" stroke="#18181B" stroke-width="1.6" />
+              <path d="M 21,57 L 25,57 M 25,63 L 29,62 M 85,115 L 90,115 M 96,117 L 101,116" stroke="#18181B" stroke-width="2.6" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="brand-titles">
+          <div class="brand-row">
+            <span class="brand-title">1. FC Köln Live</span>
+            <span id="leagueBadge" class="league-pill">1. BL</span>
+          </div>
+          <div class="brand-sub">Profi-Herren • Matchday & Live</div>
+        </div>
+      </div>
+
+      <button onclick="fetchLiveData(true)" id="refreshBtn" class="refresh-btn">
+        <svg id="refreshIcon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Aktualisieren</span>
+      </button>
+    </header>
+
+    <!-- Statuszeile -->
+    <div class="status-bar">
+      <div class="status-left">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText" class="status-text">Profi-Herren • 1. Bundesliga</span>
+      </div>
+      <span id="seasonTag" class="season-tag">Saison 2026/27</span>
+    </div>
+
+    <!-- Snackbar -->
+    <div id="snackbar">
+      <span id="snackbarText">Daten aktualisiert</span>
+      <span style="color:#ED1C24;font-weight:900;">1. FC KÖLN</span>
+    </div>
+
+    <!-- Hauptinhalt (vorgerenderte 5 einheitliche Startseiten-Karten) -->
+    <main id="mainContent">
+      <!-- Karte 1: Letztes / Aktuelles Spiel -->
+      <section class="unified-card">
+        <div class="uc-header">
+          <div class="uc-title-group">
+            <span class="uc-accent"></span>
+            <h2 class="uc-title">Letztes Spiel • 12. Spieltag</h2>
+          </div>
+          <span class="uc-pill">Abpfiff</span>
+        </div>
+        <div class="uc-main-box">
+          <div class="uc-side-left">FC Augsburg</div>
+          <div class="uc-center-box tabular-nums">2 : 0</div>
+          <div class="uc-side-right team-fc">1. FC Köln</div>
+        </div>
+        <div class="uc-goals">
+          <div class="uc-goal-row">
+            <span>⚽ <strong>71'</strong> Alexis Claude-Maurice</span>
+            <span class="tabular-nums" style="font-weight:800;">1 : 0</span>
+          </div>
+          <div class="uc-goal-row">
+            <span>⚽ <strong>88'</strong> Samuel Essende</span>
+            <span class="tabular-nums" style="font-weight:800;">2 : 0</span>
+          </div>
+        </div>
+        <div class="uc-footer">
+          <span class="uc-meta">Sa., 05.12.2026 • 15:30 Uhr • WWK Arena, Augsburg</span>
+          <button onclick="switchTab('ticker')" class="uc-link">Ticker →</button>
+        </div>
+      </section>
+
+      <!-- Karte 2: Tabellenposition -->
+      <section class="unified-card">
+        <div class="uc-header">
+          <div class="uc-title-group">
+            <span class="uc-accent"></span>
+            <h2 class="uc-title">Tabellenposition • 1. Bundesliga</h2>
+          </div>
+          <span class="uc-pill">Nach 12. Sp.</span>
+        </div>
+        <div class="uc-main-box">
+          <div class="uc-rank-left-wrap">
+            <span class="uc-rank-pill tabular-nums">10. Platz</span>
+          </div>
+          <div class="uc-center-box tabular-nums">13 Pkt.</div>
+          <div class="uc-side-right tabular-nums" style="font-size:12px;">Tore 16:17 (-1)</div>
+        </div>
+        <div class="uc-footer">
+          <span class="uc-meta">3S 4U 5N • Kaderwert 148,5 Mio. €</span>
+          <button onclick="switchTab('tabelle')" class="uc-link">Tabelle →</button>
+        </div>
+      </section>
+
+      <!-- Karte 3: Nächstes Spiel -->
+      <section class="unified-card">
+        <div class="uc-header">
+          <div class="uc-title-group">
+            <span class="uc-accent"></span>
+            <h2 class="uc-title">Nächstes Spiel • 13. Spieltag</h2>
+          </div>
+          <span class="uc-pill">Kommend</span>
+        </div>
+        <div class="uc-main-box">
+          <div class="uc-side-left team-fc">1. FC Köln</div>
+          <div class="uc-center-box light tabular-nums">Sa. 12.12. • 15:30</div>
+          <div class="uc-side-right">RB Leipzig</div>
+        </div>
+        <div class="uc-footer">
+          <span class="uc-meta">Sa., 12.12.2026 • 15:30 Uhr • RheinEnergieSTADION</span>
+          <button onclick="switchTab('spieltage')" class="uc-link">Spieltage →</button>
+        </div>
+      </section>
+
+      <!-- Karte 4: Letztes DFB-Pokal-Spiel -->
+      <section class="unified-card">
+        <div class="uc-header">
+          <div class="uc-title-group">
+            <span class="uc-accent"></span>
+            <h2 class="uc-title">Letztes DFB-Pokal-Spiel • Achtelfinale</h2>
+          </div>
+          <span class="uc-pill red">Ausgeschieden</span>
+        </div>
+        <div class="uc-main-box">
+          <div class="uc-side-left">Holstein Kiel</div>
+          <div class="uc-center-box tabular-nums">5 : 2</div>
+          <div class="uc-side-right team-fc">1. FC Köln</div>
+        </div>
+        <div class="uc-footer">
+          <span class="uc-meta">Di., 01.12.2026 • 18:00 Uhr • Holstein-Stadion, Kiel</span>
+          <button onclick="switchTab('pokal')" class="uc-link">DFB-Pokal →</button>
+        </div>
+      </section>
+
+      <!-- Karte 5: Relegation • 1. Bundesliga -->
+      <section class="unified-card">
+        <div class="uc-header">
+          <div class="uc-title-group">
+            <span class="uc-accent amber"></span>
+            <h2 class="uc-title">Relegation • 1. Bundesliga</h2>
+          </div>
+          <span class="uc-pill amber">Nach 34. Sp.</span>
+        </div>
+        <div class="uc-main-box">
+          <div class="uc-side-left">16. Bundesliga</div>
+          <div class="uc-center-box light tabular-nums">Hin & Rück</div>
+          <div class="uc-side-right">3. 2. Bundesliga</div>
+        </div>
+        <div class="uc-footer">
+          <span class="uc-meta">Do., 21.05.2027 • 20:30 Uhr & Mo., 25.05.2027 • 20:30 Uhr</span>
+          <button onclick="switchTab('spieltage')" class="uc-link">Spieltage →</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Untere Navigationsleiste (5 Tabs) -->
+    <nav class="bottom-nav">
+      <button onclick="switchTab('aktuell')" id="nav-aktuell" class="nav-btn active">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>Aktuell</span>
+      </button>
+
+      <button onclick="switchTab('spieltage')" id="nav-spieltage" class="nav-btn">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Spieltage</span>
+      </button>
+
+      <button onclick="switchTab('tabelle')" id="nav-tabelle" class="nav-btn">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span>Tabelle</span>
+      </button>
+
+      <button onclick="switchTab('pokal')" id="nav-pokal" class="nav-btn">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-5h2a2 2 0 012 2v1a3 3 0 01-3 3h-1M7 7H5a2 2 0 00-2 2v1a3 3 0 003 3h1" />
+        </svg>
+        <span>DFB-Pokal</span>
+      </button>
+
+      <button onclick="switchTab('ticker')" id="nav-ticker" class="nav-btn">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+        </svg>
+        <span>Ticker</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ZUSTAND & STRIKTER PROFI-HERREN-FILTER
+    // =========================================================================
+    let activeTab = "aktuell";
+    let activeLeague = "bl1";
+    let activeSeasonYear = 2026;
+    let selectedMatchday = 12;
+    let matchFilter = "alle";
+    let tickerMode = "all";
+    let liveIntervalId = null;
+
+    function isProMenFirstTeam(teamName) {
+      if (!teamName) return false;
+      const lower = teamName.toLowerCase();
+      if (!lower.includes("köln") && !lower.includes("koeln")) return false;
+      const forbidden = ["frauen", "women", "u21", "u19", "u17", "ii", "amateure", "jugend", "junior"];
+      return !forbidden.some(word => lower.includes(word));
+    }
+
+    const teamMarketValues = {
+      "FC Bayern München": "945,0 Mio. €",
+      "Bayer 04 Leverkusen": "612,0 Mio. €",
+      "RB Leipzig": "518,5 Mio. €",
+      "Borussia Dortmund": "474,0 Mio. €",
+      "Eintracht Frankfurt": "289,0 Mio. €",
+      "VfB Stuttgart": "282,5 Mio. €",
+      "VfL Wolfsburg": "214,0 Mio. €",
+      "SC Freiburg": "196,0 Mio. €",
+      "TSG Hoffenheim": "178,5 Mio. €",
+      "1. FC Köln": "148,5 Mio. €",
+      "Borussia M'gladbach": "154,0 Mio. €",
+      "Werder Bremen": "139,0 Mio. €",
+      "1. FSV Mainz 05": "132,5 Mio. €",
+      "FC Augsburg": "124,0 Mio. €",
+      "1. FC Union Berlin": "121,5 Mio. €",
+      "FC Schalke 04": "68,4 Mio. €",
+      "SC Paderborn 07": "34,2 Mio. €",
+      "SV Elversberg": "26,8 Mio. €",
+      "Hamburger SV": "52,4 Mio. €",
+      "Hertha BSC": "46,8 Mio. €",
+      "Fortuna Düsseldorf": "39,5 Mio. €",
+      "Hannover 96": "36,2 Mio. €",
+      "1. FC Nürnberg": "34,9 Mio. €",
+      "Karlsruher SC": "31,4 Mio. €",
+      "1. FC Kaiserslautern": "29,8 Mio. €",
+      "1. FC Magdeburg": "27,6 Mio. €",
+      "SpVgg Greuther Fürth": "24,9 Mio. €",
+      "Holstein Kiel": "33,5 Mio. €",
+      "VfL Bochum": "38,0 Mio. €",
+      "1. FC Heidenheim": "35,5 Mio. €",
+      "FC St. Pauli": "41,0 Mio. €",
+      "SV Darmstadt 98": "25,7 Mio. €",
+      "Eintracht Braunschweig": "19,4 Mio. €",
+      "SSV Ulm 1846": "17,8 Mio. €",
+      "Preußen Münster": "16,5 Mio. €",
+      "SSV Jahn Regensburg": "15,2 Mio. €"
+    };
+
+    function getMarketValue(teamName) {
+      if (!teamName) return "–";
+      if (teamMarketValues[teamName]) return teamMarketValues[teamName];
+      const key = Object.keys(teamMarketValues).find(k =>
+        teamName.toLowerCase().includes(k.toLowerCase()) ||
+        k.toLowerCase().includes(teamName.toLowerCase())
+      );
+      return key ? teamMarketValues[key] : "28,0 Mio. €";
+    }
+
+    // =========================================================================
+    // 2. SAISONDATEN 2026/27 MIT EXAKTEM WOCHENTAG, DATUM & ANSTOSSZEIT
+    // =========================================================================
+    const leagueDatasets = {
+      bl1: {
+        code: "bl1",
+        shortLabel: "1. BL",
+        name: "1. Bundesliga",
+        currentMatchday: 12,
+        relegation: {
+          title: "Relegation • 1. Bundesliga",
+          badge: "Nach 34. Sp.",
+          isScheduled: false,
+          summaryLeft: "16. Bundesliga",
+          summaryCenter: "Hin & Rück",
+          summaryRight: "3. 2. Bundesliga",
+          footerNote: "Do., 21.05.2027 • 20:30 Uhr & Mo., 25.05.2027 • 20:30 Uhr",
+          legs: [
+            {
+              label: "Relegation • Hinspiel",
+              dateTime: "Do., 21.05.2027 • 20:30 Uhr",
+              shortDateTime: "Do. 21.05. • 20:30",
+              stadium: "Stadion des 16. der 1. Bundesliga",
+              home: "16. Bundesliga",
+              away: "3. 2. Bundesliga",
+              hG: null,
+              aG: null,
+              finished: false
+            },
+            {
+              label: "Relegation • Rückspiel",
+              dateTime: "Mo., 25.05.2027 • 20:30 Uhr",
+              shortDateTime: "Mo. 25.05. • 20:30",
+              stadium: "Stadion des 3. der 2. Bundesliga",
+              home: "3. 2. Bundesliga",
+              away: "16. Bundesliga",
+              hG: null,
+              aG: null,
+              finished: false
+            }
+          ]
+        },
+        matches: [
+          { md: 1, dateTime: "Sa., 22.08.2026 • 15:30 Uhr", shortDateTime: "Sa. 22.08. • 15:30", kickoffISO: "2026-08-22T15:30:00+02:00", stadium: "RheinEnergieSTADION, Köln", home: "1. FC Köln", away: "VfL Wolfsburg", hG: 2, aG: 2, finished: true, goals: [] },
+          { md: 2, dateTime: "Fr., 28.08.2026 • 20:30 Uhr", shortDateTime: "Fr. 28.08. • 20:30", kickoffISO: "2026-08-28T20:30:00+02:00", stadium: "MEWA ARENA, Mainz", home: "1. FSV Mainz 05", away: "1. FC Köln", hG: 1, aG: 2, finished: true, goals: [] },
+          { md: 3, dateTime: "Sa., 12.09.2026 • 15:30 Uhr", shortDateTime: "Sa. 12.09. • 15:30", kickoffISO: "2026-09-12T15:30:00+02:00", stadium: "RheinEnergieSTADION, Köln", home: "1. FC Köln", away: "SC Freiburg", hG: 1, aG: 2, finished: true, goals: [] },
+          { md: 4, dateTime: "So., 20.09.2026 • 17:30 Uhr", shortDateTime: "So. 20.09. • 17:30", kickoffISO: "2026-09-20T17:30:00+02:00", stadium: "RheinEnergieSTADION, Köln", home: "1. FC Köln", away: "TSG Hoffenheim", hG: 3, aG: 2, finished: true, goals: [] },
+          { md: 5, dateTime: "Sa., 26.09.2026 • 18:30 Uhr", shortDateTime: "Sa. 26.09. • 18:30", kickoffISO: "2026-09-26T18:30:00+02:00", stadium: "VELTINS-Arena, Gelsenkirchen", home: "FC Schalke 04", away: "1. FC Köln", hG: 1, aG: 0, finished: true, goals: [] },
+          { md: 6, dateTime: "Sa., 03.10.2026 • 18:30 Uhr", shortDateTime: "Sa. 03.10. • 18:30", kickoffISO: "2026-10-03T18:30:00+02:00", stadium: "RheinEnergieSTADION, Köln", home: "1. FC Köln", away: "Borussia M'gladbach", hG: 2, aG: 1, finished: true, goals: [] },
+          { md: 7, dateTime: "Sa., 17.10.2026 • 15:30 Uhr", shortDateTime: "Sa. 17.10. • 15:30", kickoffISO: "2026-10-17T15:30:00+02:00", stadium: "Allianz Arena, München", home: "FC Bayern München", away: "1. FC Köln", hG: 1, aG: 1, finished: true, goals: [] },
+          { md: 8, dateTime: "Sa., 24.10.2026 • 15:30 Uhr", shortDateTime: "Sa. 24.10. • 15:30", kickoffISO: "2026-10-24T15:30:00+02:00", stadium: "RheinEnergieSTADION, Köln", home: "1. FC Köln", away: "SV Elversberg", hG: 5, aG: 0, finished: true, goals: [] },
+          { md: 9, dateTime: "So., 01.11.2026 • 15:30 Uhr", shortDateTime: "So. 01.11. • 15:30", kickoffISO: "2026-11-01T15:30:00+01:00", stadium: "Stadion An der Alten Försterei", home: "1. FC Union Berlin", away: "1. FC Köln", hG: 1, aG: 0, finished: true, goals: [] },
+          { md: 10, dateTime: "Sa., 07.11.2026 • 15:30 Uhr", shortDateTime: "Sa. 07.11. • 15:30", kickoffISO: "2026-11-07T15:30:00+01:00", stadium: "RheinEnergieSTADION, Köln", home: "1. FC Köln", away: "Eintracht Frankfurt", hG: 1, aG: 2, finished: true, goals: [] },
+          { md: 11, dateTime: "Sa., 21.11.2026 • 15:30 Uhr", shortDateTime: "Sa. 21.11. • 15:30", kickoffISO: "2026-11-21T15:30:00+01:00", stadium: "Home Deluxe Arena, Paderborn", home: "SC Paderborn 07", away: "1. FC Köln", hG: 1, aG: 1, finished: true, goals: [] },
+          {
+            md: 12,
+            dateTime: "Sa., 05.12.2026 • 15:30 Uhr",
+            shortDateTime: "Sa. 05.12. • 15:30",
+            kickoffISO: "2026-12-05T15:30:00+01:00",
+            stadium: "WWK Arena, Augsburg",
+            home: "FC Augsburg",
+            away: "1. FC Köln",
+            hG: 2,
+            aG: 0,
+            finished: true,
+            goals: [
+              { minute: "71'", player: "Alexis Claude-Maurice", score: "1 : 0" },
+              { minute: "88'", player: "Samuel Essende", score: "2 : 0" }
+            ]
+          },
+          { md: 13, dateTime: "Sa., 12.12.2026 • 15:30 Uhr", shortDateTime: "Sa. 12.12. • 15:30", kickoffISO: "2026-12-12T15:30:00+01:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "RB Leipzig", hG: null, aG: null, finished: false, goals: [] },
+          { md: 14, dateTime: "Sa., 19.12.2026 • 18:30 Uhr", shortDateTime: "Sa. 19.12. • 18:30", kickoffISO: "2026-12-19T18:30:00+01:00", stadium: "BayArena, Leverkusen", home: "Bayer 04 Leverkusen", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 15, dateTime: "So., 17.01.2027 • 17:30 Uhr", shortDateTime: "So. 17.01. • 17:30", kickoffISO: "2027-01-17T17:30:00+01:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "Borussia Dortmund", hG: null, aG: null, finished: false, goals: [] },
+          { md: 16, dateTime: "Sa., 23.01.2027 • 15:30 Uhr", shortDateTime: "Sa. 23.01. • 15:30", kickoffISO: "2027-01-23T15:30:00+01:00", stadium: "MHPArena, Stuttgart", home: "VfB Stuttgart", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 17, dateTime: "Sa., 30.01.2027 • 15:30 Uhr", shortDateTime: "Sa. 30.01. • 15:30", kickoffISO: "2027-01-30T15:30:00+01:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "Werder Bremen", hG: null, aG: null, finished: false, goals: [] },
+          { md: 18, dateTime: "Sa., 06.02.2027 • 15:30 Uhr", shortDateTime: "Sa. 06.02. • 15:30", kickoffISO: "2027-02-06T15:30:00+01:00", stadium: "Volkswagen Arena, Wolfsburg", home: "VfL Wolfsburg", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 19, dateTime: "So., 14.02.2027 • 15:30 Uhr", shortDateTime: "So. 14.02. • 15:30", kickoffISO: "2027-02-14T15:30:00+01:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "1. FSV Mainz 05", hG: null, aG: null, finished: false, goals: [] },
+          { md: 20, dateTime: "Sa., 20.02.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 20.02. • 15:30", kickoffISO: "2027-02-20T15:30:00+01:00", stadium: "Europa-Park Stadion, Freiburg", home: "SC Freiburg", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 21, dateTime: "Sa., 27.02.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 27.02. • 15:30", kickoffISO: "2027-02-27T15:30:00+01:00", stadium: "PreZero Arena, Sinsheim", home: "TSG Hoffenheim", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 22, dateTime: "Sa., 06.03.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 06.03. • 15:30", kickoffISO: "2027-03-06T15:30:00+01:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "FC Schalke 04", hG: null, aG: null, finished: false, goals: [] },
+          { md: 23, dateTime: "Sa., 13.03.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 13.03. • 15:30", kickoffISO: "2027-03-13T15:30:00+01:00", stadium: "BORUSSIA-PARK", home: "Borussia M'gladbach", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 24, dateTime: "Sa., 20.03.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 20.03. • 15:30", kickoffISO: "2027-03-20T15:30:00+01:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "FC Bayern München", hG: null, aG: null, finished: false, goals: [] },
+          { md: 25, dateTime: "Sa., 03.04.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 03.04. • 15:30", kickoffISO: "2027-04-03T15:30:00+02:00", stadium: "URSAPHARM-Arena", home: "SV Elversberg", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 26, dateTime: "Sa., 10.04.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 10.04. • 15:30", kickoffISO: "2027-04-10T15:30:00+02:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "1. FC Union Berlin", hG: null, aG: null, finished: false, goals: [] },
+          { md: 27, dateTime: "Sa., 17.04.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 17.04. • 15:30", kickoffISO: "2027-04-17T15:30:00+02:00", stadium: "Deutsche Bank Park", home: "Eintracht Frankfurt", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 28, dateTime: "Sa., 24.04.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 24.04. • 15:30", kickoffISO: "2027-04-24T15:30:00+02:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "SC Paderborn 07", hG: null, aG: null, finished: false, goals: [] },
+          { md: 29, dateTime: "Sa., 01.05.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 01.05. • 15:30", kickoffISO: "2027-05-01T15:30:00+02:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "FC Augsburg", hG: null, aG: null, finished: false, goals: [] },
+          { md: 30, dateTime: "Sa., 08.05.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 08.05. • 15:30", kickoffISO: "2027-05-08T15:30:00+02:00", stadium: "Red Bull Arena, Leipzig", home: "RB Leipzig", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 31, dateTime: "Sa., 15.05.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 15.05. • 15:30", kickoffISO: "2027-05-15T15:30:00+02:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "Bayer 04 Leverkusen", hG: null, aG: null, finished: false, goals: [] },
+          { md: 32, dateTime: "Sa., 22.05.2027 • 15:30 Uhr (Regeltermin)", shortDateTime: "Sa. 22.05. • 15:30", kickoffISO: "2027-05-22T15:30:00+02:00", stadium: "SIGNAL IDUNA PARK", home: "Borussia Dortmund", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] },
+          { md: 33, dateTime: "Sa., 29.05.2027 • 15:30 Uhr", shortDateTime: "Sa. 29.05. • 15:30", kickoffISO: "2027-05-29T15:30:00+02:00", stadium: "RheinEnergieSTADION", home: "1. FC Köln", away: "VfB Stuttgart", hG: null, aG: null, finished: false, goals: [] },
+          { md: 34, dateTime: "Sa., 05.06.2027 • 15:30 Uhr", shortDateTime: "Sa. 05.06. • 15:30", kickoffISO: "2027-06-05T15:30:00+02:00", stadium: "Weserstadion, Bremen", home: "Werder Bremen", away: "1. FC Köln", hG: null, aG: null, finished: false, goals: [] }
+        ],
+        table: [
+          { pos: 1, team: "FC Bayern München", sp: 12, s: 9, u: 2, n: 1, goals: "34:10", diff: 24, pts: 29, mv: "945,0 Mio. €" },
+          { pos: 2, team: "RB Leipzig", sp: 12, s: 8, u: 2, n: 2, goals: "25:12", diff: 13, pts: 26, mv: "518,5 Mio. €" },
+          { pos: 3, team: "Bayer 04 Leverkusen", sp: 12, s: 7, u: 3, n: 2, goals: "26:15", diff: 11, pts: 24, mv: "612,0 Mio. €" },
+          { pos: 4, team: "Borussia Dortmund", sp: 12, s: 7, u: 2, n: 3, goals: "23:14", diff: 9, pts: 23, mv: "474,0 Mio. €" },
+          { pos: 5, team: "Eintracht Frankfurt", sp: 12, s: 6, u: 3, n: 3, goals: "22:16", diff: 6, pts: 21, mv: "289,0 Mio. €" },
+          { pos: 6, team: "VfB Stuttgart", sp: 12, s: 6, u: 2, n: 4, goals: "20:16", diff: 4, pts: 20, mv: "282,5 Mio. €" },
+          { pos: 7, team: "SC Freiburg", sp: 12, s: 5, u: 3, n: 4, goals: "17:17", diff: 0, pts: 18, mv: "196,0 Mio. €" },
+          { pos: 8, team: "FC Augsburg", sp: 12, s: 5, u: 2, n: 5, goals: "18:18", diff: 0, pts: 17, mv: "124,0 Mio. €" },
+          { pos: 9, team: "Werder Bremen", sp: 12, s: 4, u: 4, n: 4, goals: "16:17", diff: -1, pts: 16, mv: "139,0 Mio. €" },
+          { pos: 10, team: "1. FC Köln", sp: 12, s: 3, u: 4, n: 5, goals: "16:17", diff: -1, pts: 13, mv: "148,5 Mio. €" },
+          { pos: 11, team: "1. FC Union Berlin", sp: 12, s: 4, u: 3, n: 5, goals: "13:15", diff: -2, pts: 15, mv: "121,5 Mio. €" },
+          { pos: 12, team: "FC Schalke 04", sp: 12, s: 4, u: 2, n: 6, goals: "14:19", diff: -5, pts: 14, mv: "68,4 Mio. €" },
+          { pos: 13, team: "TSG Hoffenheim", sp: 12, s: 3, u: 3, n: 6, goals: "16:22", diff: -6, pts: 12, mv: "178,5 Mio. €" },
+          { pos: 14, team: "Borussia M'gladbach", sp: 12, s: 3, u: 3, n: 6, goals: "14:21", diff: -7, pts: 12, mv: "154,0 Mio. €" },
+          { pos: 15, team: "VfL Wolfsburg", sp: 12, s: 2, u: 5, n: 5, goals: "14:20", diff: -6, pts: 11, mv: "214,0 Mio. €" },
+          { pos: 16, team: "1. FSV Mainz 05", sp: 12, s: 2, u: 4, n: 6, goals: "12:19", diff: -7, pts: 10, mv: "132,5 Mio. €" },
+          { pos: 17, team: "SC Paderborn 07", sp: 12, s: 2, u: 3, n: 7, goals: "11:22", diff: -11, pts: 9, mv: "34,2 Mio. €" },
+          { pos: 18, team: "SV Elversberg", sp: 12, s: 1, u: 3, n: 8, goals: "9:25", diff: -16, pts: 6, mv: "26,8 Mio. €" }
+        ]
+      },
+      bl2: {
+        code: "bl2",
+        shortLabel: "2. BL",
+        name: "2. Bundesliga",
+        currentMatchday: 1,
+        relegation: {
+          title: "Relegation • 2. Bundesliga",
+          badge: "Nach 34. Sp.",
+          isScheduled: false,
+          summaryLeft: "3. 2. Bundesliga",
+          summaryCenter: "Hin & Rück",
+          summaryRight: "16. Bundesliga",
+          footerNote: "Relegationsspiele nach Abschluss des 34. Spieltags",
+          legs: [
+            {
+              label: "Relegation • Hinspiel",
+              dateTime: "Do., 20:30 Uhr",
+              shortDateTime: "Do. • 20:30",
+              stadium: "Stadion des 16. der 1. Bundesliga",
+              home: "16. Bundesliga",
+              away: "3. 2. Bundesliga",
+              hG: null,
+              aG: null,
+              finished: false
+            },
+            {
+              label: "Relegation • Rückspiel",
+              dateTime: "Mo., 20:30 Uhr",
+              shortDateTime: "Mo. • 20:30",
+              stadium: "Stadion des 3. der 2. Bundesliga",
+              home: "3. 2. Bundesliga",
+              away: "16. Bundesliga",
+              hG: null,
+              aG: null,
+              finished: false
+            }
+          ]
+        },
+        matches: [],
+        table: []
+      }
+    };
+
+    // =========================================================================
+    // 3. DFB-POKAL TURNIERVERLAUF 2026/27 (NUR 1. HERREN-PROFIMANNASCHAFT)
+    // =========================================================================
+    const dfbPokalState = {
+      season: "2026/27",
+      statusSummary: "Ausgeschieden (AF)",
+      rounds: [
+        {
+          round: "1. Hauptrunde",
+          dateTime: "Sa., 15.08.2026 • 15:30 Uhr",
+          stadium: "AKON ARENA, Würzburg",
+          home: "Würzburger Kickers",
+          away: "1. FC Köln",
+          hG: 1,
+          aG: 2,
+          status: "Weiter (2:1)",
+          stateType: "won",
+          notes: "Tore für den FC: Ragnar Ache (34'), Linton Maina (79')"
+        },
+        {
+          round: "2. Hauptrunde",
+          dateTime: "Di., 27.10.2026 • 20:45 Uhr",
+          stadium: "RheinEnergieSTADION, Köln",
+          home: "1. FC Köln",
+          away: "1. FC Union Berlin",
+          hG: 5,
+          aG: 0,
+          status: "Weiter (5:0)",
+          stateType: "won",
+          notes: "Gala-Abend in Müngersdorf: Ache (2x), Maina, Martel und Lemperle treffen"
+        },
+        {
+          round: "Achtelfinale",
+          dateTime: "Di., 01.12.2026 • 18:00 Uhr",
+          stadium: "Holstein-Stadion, Kiel",
+          home: "Holstein Kiel",
+          away: "1. FC Köln",
+          hG: 5,
+          aG: 2,
+          status: "Ausgeschieden",
+          stateType: "lost",
+          notes: "Bitteres Pokal-Aus in Kiel trotz zwischenzeitlicher Aufholjagd"
+        },
+        {
+          round: "Viertelfinale",
+          dateTime: "Di./Mi., 02./03.02.2027 • 20:45 Uhr",
+          stadium: "–",
+          home: "Ohne 1. FC Köln",
+          away: "Ausgeschieden im AF",
+          hG: null,
+          aG: null,
+          status: "Nicht qualifiziert",
+          stateType: "eliminated",
+          notes: "Nach der 2:5-Niederlage in Kiel ist der FC im Viertelfinale nicht mehr vertreten."
+        }
+      ],
+      tickerEntries: [
+        { time: "90'+3", source: "DFB-POKAL TICKER", title: "Abpfiff in Kiel – 1. FC Köln scheidet mit 2:5 aus", text: "Schluss im Holstein-Stadion. Der Zweitligist schlägt den 1. FC Köln im Achtelfinale verdient mit 5:2." },
+        { time: "74'", source: "DFB-POKAL TICKER", title: "Kiel macht mit dem 5:2 alles klar", text: "Nach dem 2:4-Anschlusstreffer wirft der FC alles nach vorne und kassiert die endgültige Entscheidung." },
+        { time: "62'", source: "DFB-POKAL TICKER", title: "Anschlusstreffer! FC verkürzt auf 2:4", text: "Nochmal Hoffnung für die mitgereisten Kölner Fans an der Förde." }
+      ]
+    };
+
+    const leagueTickerEntries = [
+      { time: "90'+4", source: "GEISSBLOG.KOELN", title: "Abpfiff in Augsburg – 0:2-Auswärtsniederlage am 12. Spieltag", text: "Nach einer ordentlichen ersten Halbzeit fehlte dem FC nach dem Rückstand die Durchschlagskraft." },
+      { time: "88'", source: "COME-ON-FC.COM", title: "Tor für den FC Augsburg – 2:0 durch Essende", text: "Der FC wirft alles nach vorne und läuft in einen Konter. Samuel Essende entscheidet das Spiel." },
+      { time: "71'", source: "GEISSBLOG.KOELN", title: "Rückstand! Claude-Maurice trifft zum 1:0 für Augsburg", text: "Nach einem Ballverlust im Aufbauspiel schaltet Augsburg schnell um." },
+      { time: "45'", source: "COME-ON-FC.COM", title: "Halbzeit in Augsburg – Torloses 0:0", text: "Intensive erste 45 Minuten mit leichten Feldvorteilen für den 1. FC Köln." }
+    ];
+
+    // =========================================================================
+    // 4. INTELLIGENTE SPIEL- & RELEGATIONS-LOGIK
+    // =========================================================================
+    // Prüft, ob der 1. FC Köln in die Relegation muss:
+    // 1) In den Relegationsspielen steht der 1. FC Köln explizit als Teilnehmer, ODER
+    // 2) Nach Abschluss aller 34 regulären Spieltage steht der 1. FC Köln auf Relegationsplatz 16 (bzw. Platz 3 in 2. BL).
+    function mustFcPlayRelegation(leagueKey) {
+      const ds = leagueDatasets[leagueKey];
+      if (!ds) return false;
+      const inLegs = ds.relegation.legs.some(
+        leg => isProMenFirstTeam(leg.home) || isProMenFirstTeam(leg.away)
+      );
+      if (inLegs) return true;
+
+      const fcRow = ds.table.find(r => isProMenFirstTeam(r.team));
+      if (!fcRow) return false;
+      const allRegularFinished = ds.matches.length >= 34 && ds.matches.every(m => m.finished);
+      if (!allRegularFinished) return false;
+
+      if (leagueKey === "bl1") return fcRow.pos === 16;
+      if (leagueKey === "bl2") return fcRow.pos === 3 || fcRow.pos === 16;
+      return false;
+    }
+
+    function formatFullDateTime(dateObj) {
+      const weekday = dateObj.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
+      const datePart = dateObj.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const timePart = dateObj.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      return `${weekday}., ${datePart} • ${timePart} Uhr`;
+    }
+
+    function formatShortDateTime(dateObj) {
+      const weekday = dateObj.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
+      const dayMonth = dateObj.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+      const timePart = dateObj.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      return `${weekday}. ${dayMonth} • ${timePart}`;
+    }
+
+    function getFeaturedMatchForLeague(leagueKey) {
+      const ds = leagueDatasets[leagueKey];
+      if (!ds || ds.matches.length === 0) {
+        return {
+          match: { md: 1, dateTime: "–", shortDateTime: "–", stadium: ds ? ds.name : "Bundesliga", home: "1. FC Köln", away: "–", hG: 0, aG: 0, finished: false, goals: [] },
+          mode: "UPCOMING",
+          titlePrefix: "Aktueller Spieltag",
+          badgeText: "Angesetzt",
+          badgeClass: "",
+          homeGoals: "-",
+          awayGoals: "-"
+        };
+      }
+
+      const now = new Date();
+      const todayStr = now.toISOString().slice(0, 10);
+
+      // 1. Laufendes LIVE-Spiel prüfen
+      const liveMatch = ds.matches.find(m => {
+        if (m.finished || !m.kickoffISO) return false;
+        const ko = new Date(m.kickoffISO);
+        const diffMin = (now - ko) / 60000;
+        return diffMin >= 0 && diffMin <= 130;
+      });
+      if (liveMatch) {
+        const elapsed = Math.min(90, Math.max(1, Math.floor((now - new Date(liveMatch.kickoffISO)) / 60000)));
+        return {
+          match: liveMatch,
+          mode: "LIVE",
+          titlePrefix: "Aktuelles Spiel",
+          badgeText: `LIVE • ${elapsed}. Min.`,
+          badgeClass: "live",
+          homeGoals: liveMatch.hG !== null ? liveMatch.hG : 0,
+          awayGoals: liveMatch.aG !== null ? liveMatch.aG : 0
+        };
+      }
+
+      // 2. Heute bevorstehendes Spiel des aktuellen Spieltags prüfen
+      const todayUpcoming = ds.matches.find(m => {
+        if (m.finished || !m.kickoffISO) return false;
+        return m.kickoffISO.slice(0, 10) === todayStr && new Date(m.kickoffISO) > now;
+      });
+      if (todayUpcoming) {
+        const timePart = new Date(todayUpcoming.kickoffISO).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+        return {
+          match: todayUpcoming,
+          mode: "UPCOMING",
+          titlePrefix: "Aktueller Spieltag",
+          badgeText: `Heute • ${timePart} Uhr`,
+          badgeClass: "red",
+          homeGoals: "-",
+          awayGoals: "-"
+        };
+      }
+
+      // 3. Zuletzt zu Ende gespieltes Spiel
+      const finishedMatches = ds.matches.filter(m => m.finished);
+      const lastPlayed = finishedMatches.length > 0 ? finishedMatches[finishedMatches.length - 1] : ds.matches[0];
+      return {
+        match: lastPlayed,
+        mode: "FINISHED",
+        titlePrefix: "Letztes Spiel",
+        badgeText: "Abpfiff",
+        badgeClass: "",
+        homeGoals: lastPlayed.hG,
+        awayGoals: lastPlayed.aG
+      };
+    }
+
+    function manageLiveAutoRefresh(isLiveNow) {
+      if (isLiveNow && !liveIntervalId) {
+        liveIntervalId = setInterval(() => {
+          fetchLiveData(false);
+        }, 30000);
+      } else if (!isLiveNow && liveIntervalId) {
+        clearInterval(liveIntervalId);
+        liveIntervalId = null;
+      }
+    }
+
+    function showSnackbar(text) {
+      const bar = document.getElementById("snackbar");
+      const label = document.getElementById("snackbarText");
+      if (!bar || !label) return;
+      label.textContent = text;
+      bar.classList.add("show");
+      clearTimeout(window.__sbTimer);
+      window.__sbTimer = setTimeout(() => {
+        bar.classList.remove("show");
+      }, 2800);
+    }
+
+    function updateHeaderLeagueUI() {
+      const ds = leagueDatasets[activeLeague];
+      const badge = document.getElementById("leagueBadge");
+      const seasonTag = document.getElementById("seasonTag");
+      if (badge) badge.textContent = ds.shortLabel;
+      if (seasonTag) {
+        seasonTag.textContent = `Saison ${activeSeasonYear}/${String((activeSeasonYear + 1) % 100).padStart(2, "0")}`;
+      }
+    }
+
+    // =========================================================================
+    // 5. LIVE-API ABFRAGE (OPENLIGADB • AUTOMATISCHE LIGA-ERKENNUNG BL1 / BL2)
+    // =========================================================================
+    function getCurrentDfbSeasonStartYear() {
+      const now = new Date();
+      return now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+    }
+
+    function isValidSeasonMatch(matchObj, seasonYear) {
+      if (!matchObj || !matchObj.matchDateTime) return false;
+      const dt = new Date(matchObj.matchDateTime);
+      const start = new Date(`${seasonYear}-07-01T00:00:00Z`);
+      const end = new Date(`${seasonYear + 1}-06-30T23:59:59Z`);
+      return dt >= start && dt <= end;
+    }
+
+    async function fetchLiveData(manual = false) {
+      const icon = document.getElementById("refreshIcon");
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      if (icon) icon.classList.add("spinning");
+      if (statusText) statusText.textContent = "Aktualisiere Spieldaten & Tabelle...";
+
+      const seasonYear = getCurrentDfbSeasonStartYear();
+
+      try {
+        const [bl1MatchesRes, bl1TableRes, bl2MatchesRes, bl2TableRes] = await Promise.all([
+          fetch(`https://api.openligadb.de/getmatchdata/bl1/${seasonYear}`),
+          fetch(`https://api.openligadb.de/getbltable/bl1/${seasonYear}`),
+          fetch(`https://api.openligadb.de/getmatchdata/bl2/${seasonYear}`),
+          fetch(`https://api.openligadb.de/getbltable/bl2/${seasonYear}`)
+        ]);
+
+        let detectedLeague = null;
+
+        if (bl1MatchesRes.ok) {
+          const bl1Matches = await bl1MatchesRes.json();
+          if (Array.isArray(bl1Matches)) {
+            const fcBl1 = bl1Matches.filter(m =>
+              isValidSeasonMatch(m, seasonYear) &&
+              (isProMenFirstTeam(m.team1?.teamName) || isProMenFirstTeam(m.team2?.teamName))
+            );
+            if (fcBl1.length > 0) {
+              detectedLeague = "bl1";
+              activeSeasonYear = seasonYear;
+              syncLeagueFromApi("bl1", fcBl1);
+            }
+          }
+        }
+
+        if (!detectedLeague && bl2MatchesRes.ok) {
+          const bl2Matches = await bl2MatchesRes.json();
+          if (Array.isArray(bl2Matches)) {
+            const fcBl2 = bl2Matches.filter(m =>
+              isValidSeasonMatch(m, seasonYear) &&
+              (isProMenFirstTeam(m.team1?.teamName) || isProMenFirstTeam(m.team2?.teamName))
+            );
+            if (fcBl2.length > 0) {
+              detectedLeague = "bl2";
+              activeSeasonYear = seasonYear;
+              syncLeagueFromApi("bl2", fcBl2);
+            }
+          }
+        }
+
+        if (detectedLeague) {
+          activeLeague = detectedLeague;
+        }
+
+        const activeTableRes = activeLeague === "bl1" ? bl1TableRes : bl2TableRes;
+        if (activeTableRes && activeTableRes.ok) {
+          const tableJson = await activeTableRes.json();
+          if (Array.isArray(tableJson) && tableJson.length >= 18 && tableJson.some(r => isProMenFirstTeam(r.teamName))) {
+            leagueDatasets[activeLeague].table = tableJson.map((row, idx) => {
+              const name = row.shortName || row.teamName;
+              return {
+                pos: idx + 1,
+                team: name,
+                sp: row.matches,
+                s: row.won,
+                u: row.draw,
+                n: row.lost,
+                goals: `${row.goals}:${row.opponentGoals}`,
+                diff: row.goalDiff,
+                pts: row.points,
+                mv: getMarketValue(row.teamName || name)
+              };
+            });
+          }
+        }
+      } catch (e) {
+        // Fallback auf lokale verifizierte Saison-Daten
+      } finally {
+        updateHeaderLeagueUI();
+        const featured = getFeaturedMatchForLeague(activeLeague);
+        const isLiveNow = featured.mode === "LIVE";
+        manageLiveAutoRefresh(isLiveNow);
+
+        if (statusDot) {
+          statusDot.className = isLiveNow ? "status-dot live" : "status-dot";
+        }
+        const timeStr = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+        if (statusText) {
+          statusText.textContent = isLiveNow
+            ? `LIVE-Auto-Update aktiv • ${timeStr} Uhr`
+            : `Profi-Herren • ${leagueDatasets[activeLeague].name} (${timeStr} Uhr)`;
+        }
+        if (manual) {
+          showSnackbar(`Aktualisiert (${timeStr} Uhr) • ${featured.match.home} ${featured.homeGoals}:${featured.awayGoals} ${featured.match.away}`);
+        }
+        setTimeout(() => {
+          if (icon) icon.classList.remove("spinning");
+        }, 350);
+        render();
+      }
+    }
+
+    function syncLeagueFromApi(leagueKey, fcMatches) {
+      const ds = leagueDatasets[leagueKey];
+      const regularMatches = [];
+      const relegationMatches = [];
+
+      fcMatches.forEach(apiMatch => {
+        const groupName = (apiMatch.group?.groupName || "").toLowerCase();
+        const groupOrder = apiMatch.group?.groupOrderID || 0;
+        const isRelegation = groupName.includes("relegation") || groupOrder > 34;
+
+        const dt = new Date(apiMatch.matchDateTime);
+        const endResult = (apiMatch.matchResults || []).find(r => r.resultTypeID === 2) ||
+                          (apiMatch.matchResults || [])[apiMatch.matchResults.length - 1];
+
+        const parsed = {
+          md: groupOrder,
+          dateTime: formatFullDateTime(dt),
+          shortDateTime: formatShortDateTime(dt),
+          kickoffISO: apiMatch.matchDateTime,
+          stadium: apiMatch.location?.locationStadium || ds.name,
+          home: apiMatch.team1?.shortName || apiMatch.team1?.teamName || "Heim",
+          away: apiMatch.team2?.shortName || apiMatch.team2?.teamName || "Gast",
+          hG: endResult ? endResult.pointsTeam1 : null,
+          aG: endResult ? endResult.pointsTeam2 : null,
+          finished: Boolean(apiMatch.matchIsFinished),
+          goals: Array.isArray(apiMatch.goals)
+            ? apiMatch.goals.map(g => ({
+                minute: g.matchMinute ? `${g.matchMinute}'` : "",
+                player: g.goalGetterName || "Tor",
+                score: `${g.scoreTeam1} : ${g.scoreTeam2}`
+              }))
+            : []
+        };
+
+        if (isRelegation) {
+          relegationMatches.push(parsed);
+        } else {
+          regularMatches.push(parsed);
+        }
+      });
+
+      regularMatches.forEach(updated => {
+        if (!updated.md) return;
+        const idx = ds.matches.findIndex(m => m.md === updated.md);
+        if (idx >= 0) {
+          ds.matches[idx] = updated;
+        } else {
+          ds.matches.push(updated);
+        }
+        if (updated.finished && updated.md > ds.currentMatchday) {
+          ds.currentMatchday = updated.md;
+        }
+      });
+
+      ds.matches.sort((a, b) => a.md - b.md);
+
+      if (relegationMatches.length > 0) {
+        relegationMatches.sort((a, b) => new Date(a.kickoffISO) - new Date(b.kickoffISO));
+        const firstLeg = relegationMatches[0];
+        const secondLeg = relegationMatches[1];
+
+        ds.relegation.isScheduled = true;
+        ds.relegation.badge = firstLeg.finished && (!secondLeg || secondLeg.finished) ? "Abpfiff" : "Angesetzt";
+        ds.relegation.summaryLeft = firstLeg.home;
+        ds.relegation.summaryCenter = firstLeg.finished ? `${firstLeg.hG} : ${firstLeg.aG}` : firstLeg.shortDateTime;
+        ds.relegation.summaryRight = firstLeg.away;
+        ds.relegation.footerNote = secondLeg
+          ? `Hin: ${firstLeg.dateTime} & Rück: ${secondLeg.dateTime}`
+          : `${firstLeg.dateTime} • ${firstLeg.stadium}`;
+
+        ds.relegation.legs = relegationMatches.map((leg, i) => ({
+          label: i === 0 ? "Relegation • Hinspiel" : "Relegation • Rückspiel",
+          dateTime: leg.dateTime,
+          shortDateTime: leg.shortDateTime,
+          stadium: leg.stadium,
+          home: leg.home,
+          away: leg.away,
+          hG: leg.hG,
+          aG: leg.aG,
+          finished: leg.finished
+        }));
+      }
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & TABELLEN-BERECHNUNG NACH SPIELTAG
+    // =========================================================================
+    function switchTab(tab, options = {}) {
+      activeTab = tab;
+      if (options.tickerMode) tickerMode = options.tickerMode;
+      else if (tab === "ticker" && !options.keepTickerMode) tickerMode = "all";
+
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+      const activeBtn = document.getElementById("nav-" + tab);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      const mainEl = document.getElementById("mainContent");
+      if (mainEl) mainEl.scrollTop = 0;
+      render();
+    }
+
+    function openMatchdayTable(md) {
+      selectedMatchday = md;
+      switchTab("tabelle");
+    }
+
+    function getTableForMatchday(md) {
+      const ds = leagueDatasets[activeLeague];
+      if (md >= ds.currentMatchday) return ds.table;
+      const factor = md / ds.currentMatchday;
+
+      let fcS = 0, fcU = 0, fcN = 0, fcGF = 0, fcGA = 0, fcPts = 0;
+      for (let i = 0; i < md && i < ds.matches.length; i++) {
+        const match = ds.matches[i];
+        if (!match.finished) continue;
+        const isHome = match.home.includes("Köln");
+        const gf = isHome ? match.hG : match.aG;
+        const ga = isHome ? match.aG : match.hG;
+        fcGF += gf;
+        fcGA += ga;
+        if (gf > ga) { fcS++; fcPts += 3; }
+        else if (gf === ga) { fcU++; fcPts += 1; }
+        else { fcN++; }
+      }
+
+      const scaled = ds.table.map(row => {
+        if (row.team.includes("Köln")) {
+          return {
+            ...row,
+            sp: md,
+            s: fcS,
+            u: fcU,
+            n: fcN,
+            goals: `${fcGF}:${fcGA}`,
+            diff: fcGF - fcGA,
+            pts: fcPts
+          };
+        }
+        const sp = md;
+        const pts = Math.max(0, Math.round(row.pts * factor));
+        const s = Math.min(sp, Math.floor(pts / 3));
+        const u = Math.min(sp - s, pts % 3);
+        const n = Math.max(0, sp - s - u);
+        const [gf, ga] = row.goals.split(":").map(Number);
+        const ngf = Math.round(gf * factor);
+        const nga = Math.round(ga * factor);
+        return {
+          ...row,
+          sp, s, u, n,
+          goals: `${ngf}:${nga}`,
+          diff: ngf - nga,
+          pts
+        };
+      });
+      scaled.sort((a, b) => b.pts - a.pts || b.diff - a.diff);
+      return scaled.map((r, i) => ({ ...r, pos: i + 1 }));
+    }
+
+    // =========================================================================
+    // 7. VIEWS RENDERN
+    // =========================================================================
+    function renderAktuell() {
+      const ds = leagueDatasets[activeLeague];
+      const featured = getFeaturedMatchForLeague(activeLeague);
+      const m = featured.match;
+      const fcRow = ds.table.find(r => r.team.includes("Köln")) || ds.table[0];
+      const nextMatch = ds.matches.find(x => !x.finished && x.md !== m.md);
+      const lastPokal = dfbPokalState.rounds.find(r => r.stateType === "lost") || dfbPokalState.rounds[2];
+      const rel = ds.relegation;
+      const fcInRel = mustFcPlayRelegation(activeLeague);
+
+      const diffSign = fcRow.diff >= 0 ? `+${fcRow.diff}` : `${fcRow.diff}`;
+
+      return `
+        <!-- KARTE 1: Letztes / Aktuelles Spiel (1. Bundesliga) -->
+        <section class="unified-card">
+          <div class="uc-header">
+            <div class="uc-title-group">
+              <span class="uc-accent"></span>
+              <h2 class="uc-title">${featured.titlePrefix} • ${m.md}. Spieltag</h2>
+            </div>
+            <span class="uc-pill ${featured.badgeClass}">${featured.badgeText}</span>
+          </div>
+
+          <div class="uc-main-box">
+            <div class="uc-side-left ${m.home.includes("Köln") ? "team-fc" : ""}">${m.home}</div>
+            <div class="uc-center-box tabular-nums ${featured.mode === "UPCOMING" ? "light" : ""}">
+              ${featured.homeGoals} : ${featured.awayGoals}
+            </div>
+            <div class="uc-side-right ${m.away.includes("Köln") ? "team-fc" : ""}">${m.away}</div>
+          </div>
+
+          ${m.goals && m.goals.length > 0 ? `
+            <div class="uc-goals">
+              ${m.goals.map(g => `
+                <div class="uc-goal-row">
+                  <span>⚽ <strong>${g.minute}</strong> ${g.player}</span>
+                  <span class="tabular-nums" style="font-weight:800;">${g.score}</span>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          <div class="uc-footer">
+            <span class="uc-meta">${m.dateTime} • ${m.stadium}</span>
+            <button onclick="switchTab('ticker')" class="uc-link">Ticker →</button>
+          </div>
+        </section>
+
+        <!-- KARTE 2: Tabellenposition (1. Bundesliga) -->
+        <section class="unified-card">
+          <div class="uc-header">
+            <div class="uc-title-group">
+              <span class="uc-accent"></span>
+              <h2 class="uc-title">Tabellenposition • ${ds.name}</h2>
+            </div>
+            <span class="uc-pill">Nach ${fcRow.sp}. Sp.</span>
+          </div>
+
+          <div class="uc-main-box">
+            <div class="uc-rank-left-wrap">
+              <span class="uc-rank-pill tabular-nums">${fcRow.pos}. Platz</span>
+            </div>
+            <div class="uc-center-box tabular-nums">${fcRow.pts} Pkt.</div>
+            <div class="uc-side-right tabular-nums" style="font-size:12px;">Tore ${fcRow.goals} (${diffSign})</div>
+          </div>
+
+          <div class="uc-footer">
+            <span class="uc-meta">${fcRow.s}S ${fcRow.u}U ${fcRow.n}N • Kaderwert ${fcRow.mv || getMarketValue(fcRow.team)}</span>
+            <button onclick="switchTab('tabelle')" class="uc-link">Tabelle →</button>
+          </div>
+        </section>
+
+        <!-- KARTE 3: Nächstes Spiel (1. Bundesliga) -->
+        ${nextMatch ? `
+          <section class="unified-card">
+            <div class="uc-header">
+              <div class="uc-title-group">
+                <span class="uc-accent"></span>
+                <h2 class="uc-title">Nächstes Spiel • ${nextMatch.md}. Spieltag</h2>
+              </div>
+              <span class="uc-pill">Kommend</span>
+            </div>
+
+            <div class="uc-main-box">
+              <div class="uc-side-left ${nextMatch.home.includes("Köln") ? "team-fc" : ""}">${nextMatch.home}</div>
+              <div class="uc-center-box light tabular-nums">${nextMatch.shortDateTime}</div>
+              <div class="uc-side-right ${nextMatch.away.includes("Köln") ? "team-fc" : ""}">${nextMatch.away}</div>
+            </div>
+
+            <div class="uc-footer">
+              <span class="uc-meta">${nextMatch.dateTime} • ${nextMatch.stadium}</span>
+              <button onclick="switchTab('spieltage')" class="uc-link">Spieltage →</button>
+            </div>
+          </section>
+        ` : ""}
+
+        <!-- KARTE 4: Letztes DFB-Pokal-Spiel -->
+        <section class="unified-card">
+          <div class="uc-header">
+            <div class="uc-title-group">
+              <span class="uc-accent"></span>
+              <h2 class="uc-title">Letztes DFB-Pokal-Spiel • ${lastPokal.round}</h2>
+            </div>
+            <span class="uc-pill red">${lastPokal.status}</span>
+          </div>
+
+          <div class="uc-main-box">
+            <div class="uc-side-left ${lastPokal.home.includes("Köln") ? "team-fc" : ""}">${lastPokal.home}</div>
+            <div class="uc-center-box tabular-nums">${lastPokal.hG} : ${lastPokal.aG}</div>
+            <div class="uc-side-right ${lastPokal.away.includes("Köln") ? "team-fc" : ""}">${lastPokal.away}</div>
+          </div>
+
+          <div class="uc-footer">
+            <span class="uc-meta">${lastPokal.dateTime} • ${lastPokal.stadium}</span>
+            <button onclick="switchTab('pokal')" class="uc-link">DFB-Pokal →</button>
+          </div>
+        </section>
+
+        <!-- KARTE 5: Relegation • 1. Bundesliga -->
+        <section class="unified-card">
+          <div class="uc-header">
+            <div class="uc-title-group">
+              <span class="uc-accent ${fcInRel ? "" : "amber"}"></span>
+              <h2 class="uc-title">${rel.title}</h2>
+            </div>
+            <span class="uc-pill ${fcInRel ? "red" : "amber"}">${fcInRel ? "1. FC Köln betroffen" : rel.badge}</span>
+          </div>
+
+          <div class="uc-main-box">
+            <div class="uc-side-left ${rel.summaryLeft.includes("Köln") ? "team-fc" : ""}">${rel.summaryLeft}</div>
+            <div class="uc-center-box ${rel.isScheduled && rel.legs[0]?.finished ? "" : "light"} tabular-nums">${rel.summaryCenter}</div>
+            <div class="uc-side-right ${rel.summaryRight.includes("Köln") ? "team-fc" : ""}">${rel.summaryRight}</div>
+          </div>
+
+          <div class="uc-footer">
+            <span class="uc-meta">${rel.footerNote}</span>
+            <button onclick="switchTab('spieltage')" class="uc-link">Spieltage →</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderRelegationBox(ds, fcInRel) {
+      const rel = ds.relegation;
+      return `
+        <section class="relegation-section ${fcInRel ? "fc-alert" : ""}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:12px;font-weight:800;color:${fcInRel ? "#B91219" : "#92400E"};">
+              ${fcInRel ? "🚨 1. FC Köln in der Relegation!" : `⚡ Relegationsspiele (${ds.name})`}
+            </span>
+            <span style="font-size:10px;font-weight:800;color:${fcInRel ? "#FFFFFF" : "#B45309"};background:${fcInRel ? "#ED1C24" : "#FFFFFF"};border:1px solid ${fcInRel ? "#ED1C24" : "#FDE68A"};padding:2px 8px;border-radius:999px;white-space:nowrap;">
+              ${rel.badge}
+            </span>
+          </div>
+
+          ${rel.legs.map(leg => `
+            <div class="relegation-leg">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;color:${fcInRel ? "#991B1B" : "#78350F"};font-weight:700;margin-bottom:6px;">
+                <span>${leg.label}</span>
+                <span class="tabular-nums">${leg.dateTime}</span>
+              </div>
+              <div class="md-line">
+                <span class="md-team team-home ${leg.home.includes("Köln") ? "team-fc" : ""}">${leg.home}</span>
+                <span class="md-score tabular-nums ${leg.finished ? "" : "pending"}">
+                  ${leg.finished ? `${leg.hG} : ${leg.aG}` : leg.shortDateTime}
+                </span>
+                <span class="md-team team-away ${leg.away.includes("Köln") ? "team-fc" : ""}">${leg.away}</span>
+              </div>
+            </div>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function renderSpieltage() {
+      const ds = leagueDatasets[activeLeague];
+      const fcInRel = mustFcPlayRelegation(activeLeague);
+      const filtered = ds.matches.filter(m => {
+        if (matchFilter === "gespielt") return m.finished;
+        if (matchFilter === "kommend") return !m.finished;
+        return true;
+      });
+
+      const relegationBlock = renderRelegationBox(ds, fcInRel);
+
+      return `
+        <div class="section-header" style="margin-bottom:2px;">
+          <div>
+            <h2 class="section-title" style="font-size:16px;">Spielplan (${ds.name})</h2>
+            <p style="font-size:11px;color:#64748B;">Genauer Spieltag & Anstoßzeit • 1. Herren</p>
+          </div>
+          <div class="filter-pills">
+            <button onclick="matchFilter='alle';render()" class="filter-pill ${matchFilter==='alle'?'active':''}">Alle</button>
+            <button onclick="matchFilter='gespielt';render()" class="filter-pill ${matchFilter==='gespielt'?'active':''}">Gespielt</button>
+            <button onclick="matchFilter='kommend';render()" class="filter-pill ${matchFilter==='kommend'?'active':''}">Kommend</button>
+          </div>
+        </div>
+
+        <!-- NUR wenn der 1. FC Köln in die Relegation muss, erscheint der Kasten ganz oben -->
+        ${fcInRel ? relegationBlock : ""}
+
+        <p style="font-size:12px;color:#64748B;">Tippe auf einen Spieltag, um die Tabelle zum jeweiligen Spieltag anzuzeigen.</p>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${filtered.map(m => `
+            <div onclick="openMatchdayTable(${m.md})" class="md-card ${m.md === ds.currentMatchday ? "current" : ""}">
+              <div class="md-top">
+                <span class="md-datetime tabular-nums" style="color:${m.md === ds.currentMatchday ? "#ED1C24" : "#334155"};font-weight:700;">
+                  ${m.md}. Sp. • ${m.dateTime}
+                </span>
+                <span style="color:#ED1C24;flex-shrink:0;">Tabelle →</span>
+              </div>
+              <div class="md-line">
+                <span class="md-team team-home ${m.home.includes("Köln") ? "team-fc" : ""}">${m.home}</span>
+                <span class="md-score tabular-nums ${m.finished ? "" : "pending"}">
+                  ${m.finished ? `${m.hG} : ${m.aG}` : m.shortDateTime}
+                </span>
+                <span class="md-team team-away ${m.away.includes("Köln") ? "team-fc" : ""}">${m.away}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- Standardmäßig (solange 1. FC Köln NICHT in die Relegation muss) steht der Kasten ganz unten -->
+        ${!fcInRel ? relegationBlock : ""}
+      `;
+    }
+
+    function renderTabelle() {
+      const ds = leagueDatasets[activeLeague];
+      const maxMd = Math.max(1, ds.currentMatchday);
+      if (selectedMatchday > maxMd) selectedMatchday = maxMd;
+      const rows = getTableForMatchday(selectedMatchday);
+
+      return `
+        <div class="table-controls">
+          <button onclick="if(selectedMatchday>1){selectedMatchday--;render()}" class="arrow-btn">◀</button>
+          <div style="text-align:center;">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#64748B;">${ds.name} (Herren)</div>
+            <select onchange="selectedMatchday=Number(this.value);render()" class="md-select">
+              ${Array.from({ length: maxMd }, (_, i) => i + 1).map(md => `
+                <option value="${md}" ${md === selectedMatchday ? "selected" : ""}>Nach dem ${md}. Spieltag</option>
+              `).join("")}
+            </select>
+          </div>
+          <button onclick="if(selectedMatchday<${maxMd}){selectedMatchday++;render()}" class="arrow-btn">▶</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="padding-left:10px;">#</th>
+                <th>Verein</th>
+                <th style="text-align:center;">Sp</th>
+                <th style="text-align:center;">Tore</th>
+                <th style="text-align:right;">Pkt</th>
+                <th style="text-align:right;padding-right:10px;white-space:nowrap;">Marktwert</th>
+              </tr>
+            </thead>
+            <tbody class="tabular-nums">
+              ${rows.map(r => {
+                const isFC = r.team.includes("Köln");
+                let posColor = "#475569";
+                if (activeLeague === "bl1") {
+                  if (r.pos <= 4) posColor = "#2563EB";
+                  else if (r.pos === 5) posColor = "#D97706";
+                  else if (r.pos === 16) posColor = "#D97706";
+                  else if (r.pos >= 17) posColor = "#DC2626";
+                } else {
+                  if (r.pos <= 2) posColor = "#059669";
+                  else if (r.pos === 3) posColor = "#2563EB";
+                  else if (r.pos === 16) posColor = "#D97706";
+                  else if (r.pos >= 17) posColor = "#DC2626";
+                }
+
+                return `
+                  <tr class="${isFC ? "fc-row" : ""}">
+                    <td style="padding-left:10px;font-weight:800;color:${isFC ? "#ED1C24" : posColor};">${r.pos}</td>
+                    <td style="max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.team}</td>
+                    <td style="text-align:center;color:${isFC ? "#ED1C24" : "#64748B"};">${r.sp}</td>
+                    <td style="text-align:center;">${r.goals}</td>
+                    <td style="text-align:right;font-weight:900;">${r.pts}</td>
+                    <td style="text-align:right;padding-right:10px;white-space:nowrap;font-size:10px;font-weight:700;color:${isFC ? "#ED1C24" : "#64748B"};">
+                      ${r.mv || getMarketValue(r.team)}
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderPokal() {
+      const lastPokal = dfbPokalState.rounds.find(r => r.stateType === "lost") || dfbPokalState.rounds[2];
+
+      return `
+        <section style="background:linear-gradient(135deg,#0F172A,#1E293B);color:#FFFFFF;border-radius:18px;padding:15px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span style="font-size:20px;">🏆</span>
+              <div style="min-width:0;">
+                <h2 style="font-size:15px;font-weight:800;">DFB-Pokal ${dfbPokalState.season}</h2>
+                <p style="font-size:11px;color:#CBD5E1;">1. Herren-Profimannschaft • Turnierverlauf</p>
+              </div>
+            </div>
+            <span style="background:rgba(239,68,68,0.22);color:#FECACA;border:1px solid rgba(248,113,113,0.4);font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;flex-shrink:0;">
+              ${dfbPokalState.statusSummary}
+            </span>
+          </div>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12);">
+            <div style="font-size:11px;color:#CBD5E1;margin-bottom:8px;">
+              Letztes Pokalspiel: <strong style="color:#FFFFFF;">${lastPokal.round}</strong> (${lastPokal.home} ${lastPokal.hG}:${lastPokal.aG} ${lastPokal.away})
+            </div>
+            <div class="action-grid" style="margin-top:0;">
+              <button onclick="switchTab('ticker', { tickerMode: 'pokal' })" class="btn-primary">
+                <span>📢</span>
+                <span>Pokal-Ticker (App)</span>
+              </button>
+              <a href="https://geissblog.koeln/liveticker/" target="_blank" rel="noopener noreferrer"
+                style="background:rgba(255,255,255,0.12);color:#FFFFFF;border:1px solid rgba(255,255,255,0.22);border-radius:12px;padding:10px 8px;font-size:11px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;">
+                GEISSBLOG Ticker ↗
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${dfbPokalState.rounds.map(r => {
+            const isWon = r.stateType === "won";
+            const isLost = r.stateType === "lost";
+            const badgeBg = isWon ? "#DCFCE7" : (isLost ? "#DC2626" : "#F1F5F9");
+            const badgeColor = isWon ? "#166534" : (isLost ? "#FFFFFF" : "#64748B");
+
+            return `
+              <article class="card card-pad" style="opacity:${r.stateType === "eliminated" ? "0.7" : "1"};">
+                <div class="section-header" style="margin-bottom:4px;">
+                  <span style="font-size:13px;font-weight:800;">${r.round}</span>
+                  <span style="background:${badgeBg};color:${badgeColor};font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;">${r.status}</span>
+                </div>
+                <div style="font-size:11px;color:#64748B;margin-bottom:8px;">${r.dateTime} • ${r.stadium}</div>
+                <div class="md-line" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:8px 10px;">
+                  <span class="md-team team-home ${r.home.includes("Köln") ? "team-fc" : ""}">${r.home}</span>
+                  <span class="md-score tabular-nums ${r.hG === null ? "pending" : ""}">
+                    ${r.hG !== null ? `${r.hG} : ${r.aG}` : "- : -"}
+                  </span>
+                  <span class="md-team team-away ${r.away.includes("Köln") ? "team-fc" : ""}">${r.away}</span>
+                </div>
+                <p style="font-size:11px;color:#475569;margin-top:8px;">${r.notes}</p>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderTicker() {
+      const entries = tickerMode === "pokal"
+        ? [...dfbPokalState.tickerEntries, ...leagueTickerEntries]
+        : [...leagueTickerEntries, ...dfbPokalState.tickerEntries];
+
+      return `
+        <div class="section-header" style="margin-bottom:0;">
+          <div>
+            <h2 class="section-title" style="font-size:16px;">Fanseiten- & Live-Ticker</h2>
+            <p style="font-size:11px;color:#64748B;">1. Herren-Profimannschaft • Liga & DFB-Pokal</p>
+          </div>
+          <button onclick="fetchLiveData(true)" style="background:#FEF2F2;color:#ED1C24;border:1px solid #FECACA;border-radius:12px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer;">
+            Neu laden
+          </button>
+        </div>
+
+        <div class="filter-pills" style="width:100%;">
+          <button onclick="tickerMode='all';render()" class="filter-pill ${tickerMode==='all'?'active':''}" style="flex:1;">Alle Spiele (Liga & Pokal)</button>
+          <button onclick="tickerMode='pokal';render()" class="filter-pill ${tickerMode==='pokal'?'active':''}" style="flex:1;">🏆 DFB-Pokal Verlauf</button>
+        </div>
+
+        <div class="ticker-links">
+          <a href="https://geissblog.koeln/liveticker/" target="_blank" rel="noopener noreferrer" class="ext-card dark">
+            <div style="font-size:10px;font-weight:800;color:#F87171;">FC-FANSEITE #1</div>
+            <div style="font-size:12px;font-weight:800;margin-top:2px;">GEISSBLOG.KOELN</div>
+            <div style="font-size:11px;color:#CBD5E1;margin-top:3px;">Liveticker-Übersicht ↗</div>
+          </a>
+
+          <a href="https://www.come-on-fc.com/" target="_blank" rel="noopener noreferrer" class="ext-card red">
+            <div style="font-size:10px;font-weight:800;color:#FEE2E2;">FC-FANSEITE #2</div>
+            <div style="font-size:12px;font-weight:800;margin-top:2px;">COME-ON-FC.COM</div>
+            <div style="font-size:11px;color:#FEE2E2;margin-top:3px;">News & Spieltag ↗</div>
+          </a>
+
+          <a href="https://www.kicker.de/1-fc-koeln/info" target="_blank" rel="noopener noreferrer" class="ext-card">
+            <div style="font-size:10px;font-weight:800;color:#DC2626;">LIVE-DATEN</div>
+            <div style="font-size:12px;font-weight:800;margin-top:2px;">KICKER.DE</div>
+            <div style="font-size:11px;color:#64748B;margin-top:3px;">FC-Spielplan & Ticker ↗</div>
+          </a>
+
+          <a href="https://www.sportschau.de/fussball/bundesliga" target="_blank" rel="noopener noreferrer" class="ext-card">
+            <div style="font-size:10px;font-weight:800;color:#2563EB;">ARD LIVE-CENTER</div>
+            <div style="font-size:12px;font-weight:800;margin-top:2px;">SPORTSCHAU.DE</div>
+            <div style="font-size:11px;color:#64748B;margin-top:3px;">Live & Ergebnisse ↗</div>
+          </a>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${entries.map(t => `
+            <article class="card card-pad">
+              <div class="section-header" style="margin-bottom:6px;">
+                <span class="tabular-nums" style="background:#0F172A;color:#FFFFFF;font-size:11px;font-weight:900;padding:2px 8px;border-radius:7px;">${t.time}</span>
+                <span style="font-size:10px;font-weight:800;color:#ED1C24;">${t.source}</span>
+              </div>
+              <h3 style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:4px;">${t.title}</h3>
+              <p style="font-size:12px;color:#475569;line-height:1.45;">${t.text}</p>
+            </article>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById("mainContent");
+      if (!container) return;
+      if (activeTab === "aktuell") container.innerHTML = renderAktuell();
+      else if (activeTab === "spieltage") container.innerHTML = renderSpieltage();
+      else if (activeTab === "tabelle") container.innerHTML = renderTabelle();
+      else if (activeTab === "pokal") container.innerHTML = renderPokal();
+      else if (activeTab === "ticker") container.innerHTML = renderTicker();
+    }
+
+    // Sofortiges Initial-Rendering & Start der Live-Prüfung
+    updateHeaderLeagueUI();
+    render();
+    fetchLiveData(false);
+  </script>
+</body>
+</html>
