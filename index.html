@@ -205,6 +205,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 11px;
       color: #6B7280;
     }
@@ -256,6 +257,26 @@
       font-variant-numeric: tabular-nums;
     }
     tr.fc-row { background: #FEF2F2; color: #ED1C24; font-weight: 900; }
+
+    .mv-header-link {
+      color: #ED1C24;
+      text-decoration: none;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .mv-header-link:hover { text-decoration: underline; }
+
+    .mv-cell-link {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px dotted #9CA3AF;
+    }
+    .mv-cell-link:hover {
+      color: #ED1C24;
+      border-bottom-color: #ED1C24;
+    }
 
     .ticker-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .ticker-link {
@@ -351,7 +372,7 @@
     <div class="status-bar">
       <div class="status-left">
         <span class="dot" id="statusDot"></span>
-        <span id="statusText">Profi-Herren • 1. Bundesliga</span>
+        <span id="statusText">Initialisiere Live-Datenquellen...</span>
       </div>
       <span class="league-pill" id="activeLeagueBadge">1. Bundesliga</span>
     </div>
@@ -380,100 +401,186 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. ZUSTAND, TIMER & STRIKTER PROFI-HERREN-FILTER
+    // =========================================================================
     let currentTab = 'aktuell';
     let selectedMd = 12;
     let scheduleFilter = 'alle';
+    let isRefreshing = false;
+    let pollTimerId = null;
 
+    const LIVE_POLL_MS = 14000;   // Alle 14 Sekunden während laufender Spiele
+    const IDLE_POLL_MS = 120000;  // Alle 2 Minuten außerhalb laufender Spiele
+
+    const TM_LEAGUE_URL = 'https://www.transfermarkt.de/bundesliga/startseite/wettbewerb/L1';
+    const TM_FC_URL = 'https://www.transfermarkt.de/1-fc-koln/kader/verein/3';
+
+    const clubMarketData = [
+      { keys: ['bayern'], id: '27', mv: '945,0 Mio. €' },
+      { keys: ['leipzig'], id: '23826', mv: '518,5 Mio. €' },
+      { keys: ['leverkusen'], id: '15', mv: '612,0 Mio. €' },
+      { keys: ['dortmund'], id: '16', mv: '474,0 Mio. €' },
+      { keys: ['frankfurt'], id: '24', mv: '289,0 Mio. €' },
+      { keys: ['stuttgart'], id: '79', mv: '282,5 Mio. €' },
+      { keys: ['freiburg'], id: '60', mv: '196,0 Mio. €' },
+      { keys: ['hoffenheim'], id: '533', mv: '178,5 Mio. €' },
+      { keys: ['gladbach', 'mönchengladbach'], id: '18', mv: '154,0 Mio. €' },
+      { keys: ['köln', 'koeln'], id: '3', mv: '148,5 Mio. €' },
+      { keys: ['bremen', 'werder'], id: '86', mv: '139,0 Mio. €' },
+      { keys: ['mainz'], id: '39', mv: '132,5 Mio. €' },
+      { keys: ['augsburg'], id: '167', mv: '124,0 Mio. €' },
+      { keys: ['union'], id: '89', mv: '121,5 Mio. €' },
+      { keys: ['schalke'], id: '33', mv: '68,4 Mio. €' },
+      { keys: ['hamburger', 'hsv'], id: '41', mv: '52,4 Mio. €' },
+      { keys: ['pauli'], id: '35', mv: '41,0 Mio. €' },
+      { keys: ['bochum'], id: '80', mv: '38,0 Mio. €' },
+      { keys: ['heidenheim'], id: '2036', mv: '35,5 Mio. €' },
+      { keys: ['paderborn'], id: '127', mv: '34,2 Mio. €' },
+      { keys: ['kiel', 'holstein'], id: '269', mv: '33,5 Mio. €' },
+      { keys: ['elversberg'], id: '64', mv: '26,8 Mio. €' },
+      { keys: ['wolfsburg'], id: '82', mv: '214,0 Mio. €' },
+      { keys: ['hertha'], id: '44', mv: '46,8 Mio. €' },
+      { keys: ['düsseldorf', 'fortuna'], id: '38', mv: '39,5 Mio. €' },
+      { keys: ['hannover'], id: '42', mv: '36,2 Mio. €' },
+      { keys: ['nürnberg'], id: '4', mv: '34,9 Mio. €' },
+      { keys: ['karlsruher', 'ksc'], id: '48', mv: '31,4 Mio. €' },
+      { keys: ['kaiserslautern'], id: '2', mv: '29,8 Mio. €' },
+      { keys: ['magdeburg'], id: '187', mv: '27,6 Mio. €' },
+      { keys: ['fürth'], id: '65', mv: '24,9 Mio. €' },
+      { keys: ['darmstadt'], id: '105', mv: '25,7 Mio. €' }
+    ];
+
+    function findClubMeta(teamName) {
+      if (!teamName) return { id: null, mv: '–' };
+      const lower = teamName.toLowerCase();
+      const found = clubMarketData.find(item => item.keys.some(k => lower.includes(k)));
+      return found || { id: null, mv: '–' };
+    }
+
+    function getClubTmUrl(teamName) {
+      const meta = findClubMeta(teamName);
+      if (meta.id) {
+        return `https://www.transfermarkt.de/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(teamName)}`;
+      }
+      return TM_LEAGUE_URL;
+    }
+
+    function isProMenFcTeam(name) {
+      if (!name) return false;
+      const n = name.toLowerCase();
+      if (!n.includes('köln') && !n.includes('koeln')) return false;
+      const excluded = ['frauen', 'women', 'u21', 'u19', 'u17', 'ii', 'amateure', 'viktoria', 'fortuna', 'jugend'];
+      return !excluded.some(word => n.includes(word));
+    }
+
+    // =========================================================================
+    // 2. DATENSPEICHER (BEREINIGTE SAISON 2026/27 OHNE VFL WOLFSBURG)
+    // =========================================================================
     const store = {
       leagueCode: 'bl1',
       leagueName: '1. Bundesliga',
+      seasonYear: 2026,
       currentMd: 12,
+      anyMatchLiveNow: false,
+      tmSyncLabel: 'Transfermarkt.de (Bereit)',
+      lastSyncTime: '–',
       matches: [
-        { md: 1, day: 'Sa.', date: '22.08.2026', time: '15:30', home: '1. FC Köln', away: 'VfL Wolfsburg', hG: 2, aG: 2, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
-        { md: 2, day: 'Fr.', date: '28.08.2026', time: '20:30', home: '1. FSV Mainz 05', away: '1. FC Köln', hG: 1, aG: 2, status: 'FINISHED', stadium: 'MEWA ARENA' },
-        { md: 3, day: 'Sa.', date: '12.09.2026', time: '15:30', home: '1. FC Köln', away: 'SC Freiburg', hG: 4, aG: 1, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
-        { md: 4, day: 'So.', date: '20.09.2026', time: '17:30', home: 'TSG Hoffenheim', away: '1. FC Köln', hG: 1, aG: 1, status: 'FINISHED', stadium: 'PreZero Arena' },
-        { md: 5, day: 'Sa.', date: '26.09.2026', time: '18:30', home: '1. FC Köln', away: 'FC Bayern München', hG: 1, aG: 3, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
-        { md: 6, day: 'Sa.', date: '03.10.2026', time: '15:30', home: 'VfB Stuttgart', away: '1. FC Köln', hG: 2, aG: 0, status: 'FINISHED', stadium: 'MHPArena' },
-        { md: 7, day: 'So.', date: '18.10.2026', time: '15:30', home: '1. FC Köln', away: 'Borussia Mönchengladbach', hG: 2, aG: 1, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
-        { md: 8, day: 'Sa.', date: '24.10.2026', time: '15:30', home: '1. FC Union Berlin', away: '1. FC Köln', hG: 0, aG: 1, status: 'FINISHED', stadium: 'An der Alten Försterei' },
-        { md: 9, day: 'Fr.', date: '30.10.2026', time: '20:30', home: '1. FC Köln', away: 'SV Werder Bremen', hG: 2, aG: 1, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
-        { md: 10, day: 'Sa.', date: '07.11.2026', time: '18:30', home: 'Borussia Dortmund', away: '1. FC Köln', hG: 2, aG: 0, status: 'FINISHED', stadium: 'Signal Iduna Park' },
-        { md: 11, day: 'Sa.', date: '21.11.2026', time: '15:30', home: '1. FC Köln', away: 'Eintracht Frankfurt', hG: 2, aG: 1, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
-        { md: 12, day: 'Sa.', date: '05.12.2026', time: '15:30', home: 'FC Augsburg', away: '1. FC Köln', hG: 2, aG: 0, status: 'FINISHED', stadium: 'WWK Arena' },
-        { md: 13, day: 'Sa.', date: '12.12.2026', time: '15:30', home: '1. FC Köln', away: 'RB Leipzig', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 14, day: 'Sa.', date: '19.12.2026', time: '18:30', home: 'Bayer 04 Leverkusen', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'BayArena' },
-        { md: 15, day: 'So.', date: '17.01.2027', time: '17:30', home: '1. FC Köln', away: 'FC St. Pauli', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 16, day: 'Sa.', date: '23.01.2027', time: '15:30', home: 'FC Schalke 04', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'VELTINS-Arena' },
-        { md: 17, day: 'Sa.', date: '30.01.2027', time: '15:30', home: '1. FC Köln', away: 'SV Elversberg', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 18, day: 'Sa.', date: '06.02.2027', time: '15:30', home: 'VfL Wolfsburg', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Volkswagen Arena' },
-        { md: 19, day: 'Sa.', date: '13.02.2027', time: '15:30', home: '1. FC Köln', away: '1. FSV Mainz 05', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 20, day: 'So.', date: '21.02.2027', time: '15:30', home: 'SC Freiburg', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Europa-Park Stadion' },
-        { md: 21, day: 'Sa.', date: '27.02.2027', time: '15:30', home: '1. FC Köln', away: 'TSG Hoffenheim', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 22, day: 'Sa.', date: '06.03.2027', time: '18:30', home: 'FC Bayern München', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Allianz Arena' },
-        { md: 23, day: 'Sa.', date: '13.03.2027', time: '15:30', home: '1. FC Köln', away: 'VfB Stuttgart', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 24, day: 'So.', date: '21.03.2027', time: '17:30', home: 'Borussia Mönchengladbach', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'BORUSSIA-PARK' },
-        { md: 25, day: 'Sa.', date: '03.04.2027', time: '15:30', home: '1. FC Köln', away: '1. FC Union Berlin', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 26, day: 'Sa.', date: '10.04.2027', time: '15:30', home: 'SV Werder Bremen', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Weserstadion' },
-        { md: 27, day: 'Sa.', date: '17.04.2027', time: '18:30', home: '1. FC Köln', away: 'Borussia Dortmund', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 28, day: 'Sa.', date: '24.04.2027', time: '15:30', home: 'Eintracht Frankfurt', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Deutsche Bank Park' },
-        { md: 29, day: 'Sa.', date: '01.05.2027', time: '15:30', home: '1. FC Köln', away: 'FC Augsburg', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 30, day: 'Sa.', date: '08.05.2027', time: '15:30', home: 'RB Leipzig', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Red Bull Arena' },
-        { md: 31, day: 'Sa.', date: '15.05.2027', time: '15:30', home: '1. FC Köln', away: 'Bayer 04 Leverkusen', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 32, day: 'Sa.', date: '22.05.2027', time: '15:30', home: 'FC St. Pauli', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Millerntor-Stadion' },
-        { md: 33, day: 'Sa.', date: '29.05.2027', time: '15:30', home: '1. FC Köln', away: 'FC Schalke 04', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
-        { md: 34, day: 'Sa.', date: '05.06.2027', time: '15:30', home: 'SV Elversberg', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'URSAPHARM-Arena' }
+        { md: 1, day: 'Sa.', date: '22.08.2026', time: '15:30', kickoffISO: '2026-08-22T15:30:00+02:00', home: '1. FC Köln', away: 'Hamburger SV', hG: 2, aG: 2, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 2, day: 'Fr.', date: '28.08.2026', time: '20:30', kickoffISO: '2026-08-28T20:30:00+02:00', home: '1. FSV Mainz 05', away: '1. FC Köln', hG: 1, aG: 2, status: 'FINISHED', stadium: 'MEWA ARENA' },
+        { md: 3, day: 'Sa.', date: '12.09.2026', time: '15:30', kickoffISO: '2026-09-12T15:30:00+02:00', home: '1. FC Köln', away: 'SC Freiburg', hG: 1, aG: 2, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 4, day: 'So.', date: '20.09.2026', time: '17:30', kickoffISO: '2026-09-20T17:30:00+02:00', home: '1. FC Köln', away: 'TSG Hoffenheim', hG: 3, aG: 2, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 5, day: 'Sa.', date: '26.09.2026', time: '18:30', kickoffISO: '2026-09-26T18:30:00+02:00', home: 'FC Schalke 04', away: '1. FC Köln', hG: 1, aG: 0, status: 'FINISHED', stadium: 'VELTINS-Arena' },
+        { md: 6, day: 'Sa.', date: '03.10.2026', time: '18:30', kickoffISO: '2026-10-03T18:30:00+02:00', home: '1. FC Köln', away: 'Borussia Mönchengladbach', hG: 2, aG: 1, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 7, day: 'Sa.', date: '17.10.2026', time: '15:30', kickoffISO: '2026-10-17T15:30:00+02:00', home: 'FC Bayern München', away: '1. FC Köln', hG: 1, aG: 1, status: 'FINISHED', stadium: 'Allianz Arena' },
+        { md: 8, day: 'Sa.', date: '24.10.2026', time: '15:30', kickoffISO: '2026-10-24T15:30:00+02:00', home: '1. FC Köln', away: 'SV Elversberg', hG: 5, aG: 0, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 9, day: 'So.', date: '01.11.2026', time: '15:30', kickoffISO: '2026-11-01T15:30:00+01:00', home: '1. FC Union Berlin', away: '1. FC Köln', hG: 1, aG: 0, status: 'FINISHED', stadium: 'An der Alten Försterei' },
+        { md: 10, day: 'Sa.', date: '07.11.2026', time: '15:30', kickoffISO: '2026-11-07T15:30:00+01:00', home: '1. FC Köln', away: 'Eintracht Frankfurt', hG: 1, aG: 2, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 11, day: 'Sa.', date: '21.11.2026', time: '15:30', kickoffISO: '2026-11-21T15:30:00+01:00', home: 'SC Paderborn 07', away: '1. FC Köln', hG: 1, aG: 1, status: 'FINISHED', stadium: 'Home Deluxe Arena' },
+        { md: 12, day: 'Sa.', date: '05.12.2026', time: '15:30', kickoffISO: '2026-12-05T15:30:00+01:00', home: 'FC Augsburg', away: '1. FC Köln', hG: 2, aG: 0, status: 'FINISHED', stadium: 'WWK Arena' },
+        { md: 13, day: 'Sa.', date: '12.12.2026', time: '15:30', kickoffISO: '2026-12-12T15:30:00+01:00', home: '1. FC Köln', away: 'RB Leipzig', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 14, day: 'Sa.', date: '19.12.2026', time: '18:30', kickoffISO: '2026-12-19T18:30:00+01:00', home: 'Bayer 04 Leverkusen', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'BayArena' },
+        { md: 15, day: 'So.', date: '17.01.2027', time: '17:30', kickoffISO: '2027-01-17T17:30:00+01:00', home: '1. FC Köln', away: 'Borussia Dortmund', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 16, day: 'Sa.', date: '23.01.2027', time: '15:30', kickoffISO: '2027-01-23T15:30:00+01:00', home: 'VfB Stuttgart', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'MHPArena' },
+        { md: 17, day: 'Sa.', date: '30.01.2027', time: '15:30', kickoffISO: '2027-01-30T15:30:00+01:00', home: '1. FC Köln', away: 'SV Werder Bremen', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 18, day: 'Sa.', date: '06.02.2027', time: '15:30', kickoffISO: '2027-02-06T15:30:00+01:00', home: 'Hamburger SV', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Volksparkstadion' },
+        { md: 19, day: 'So.', date: '14.02.2027', time: '15:30', kickoffISO: '2027-02-14T15:30:00+01:00', home: '1. FC Köln', away: '1. FSV Mainz 05', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 20, day: 'Sa.', date: '20.02.2027', time: '15:30', kickoffISO: '2027-02-20T15:30:00+01:00', home: 'SC Freiburg', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Europa-Park Stadion' },
+        { md: 21, day: 'Sa.', date: '27.02.2027', time: '15:30', kickoffISO: '2027-02-27T15:30:00+01:00', home: 'TSG Hoffenheim', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'PreZero Arena' },
+        { md: 22, day: 'Sa.', date: '06.03.2027', time: '15:30', kickoffISO: '2027-03-06T15:30:00+01:00', home: '1. FC Köln', away: 'FC Schalke 04', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 23, day: 'Sa.', date: '13.03.2027', time: '15:30', kickoffISO: '2027-03-13T15:30:00+01:00', home: 'Borussia Mönchengladbach', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'BORUSSIA-PARK' },
+        { md: 24, day: 'Sa.', date: '20.03.2027', time: '15:30', kickoffISO: '2027-03-20T15:30:00+01:00', home: '1. FC Köln', away: 'FC Bayern München', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 25, day: 'Sa.', date: '03.04.2027', time: '15:30', kickoffISO: '2027-04-03T15:30:00+02:00', home: 'SV Elversberg', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'URSAPHARM-Arena' },
+        { md: 26, day: 'Sa.', date: '10.04.2027', time: '15:30', kickoffISO: '2027-04-10T15:30:00+02:00', home: '1. FC Köln', away: '1. FC Union Berlin', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 27, day: 'Sa.', date: '17.04.2027', time: '15:30', kickoffISO: '2027-04-17T15:30:00+02:00', home: 'Eintracht Frankfurt', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Deutsche Bank Park' },
+        { md: 28, day: 'Sa.', date: '24.04.2027', time: '15:30', kickoffISO: '2027-04-24T15:30:00+02:00', home: '1. FC Köln', away: 'SC Paderborn 07', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 29, day: 'Sa.', date: '01.05.2027', time: '15:30', kickoffISO: '2027-05-01T15:30:00+02:00', home: '1. FC Köln', away: 'FC Augsburg', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 30, day: 'Sa.', date: '08.05.2027', time: '15:30', kickoffISO: '2027-05-08T15:30:00+02:00', home: 'RB Leipzig', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Red Bull Arena' },
+        { md: 31, day: 'Sa.', date: '15.05.2027', time: '15:30', kickoffISO: '2027-05-15T15:30:00+02:00', home: '1. FC Köln', away: 'Bayer 04 Leverkusen', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 32, day: 'Sa.', date: '22.05.2027', time: '15:30', kickoffISO: '2027-05-22T15:30:00+02:00', home: 'Borussia Dortmund', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'SIGNAL IDUNA PARK' },
+        { md: 33, day: 'Sa.', date: '29.05.2027', time: '15:30', kickoffISO: '2027-05-29T15:30:00+02:00', home: '1. FC Köln', away: 'VfB Stuttgart', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 34, day: 'Sa.', date: '05.06.2027', time: '15:30', kickoffISO: '2027-06-05T15:30:00+02:00', home: 'SV Werder Bremen', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Weserstadion' }
       ],
       relegation: [
         { leg: 'Relegation • Hinspiel', day: 'Do.', date: '10.06.2027', time: '20:30', home: '16. 1. Bundesliga', away: '3. 2. Bundesliga', hG: null, aG: null, status: 'UPCOMING' },
         { leg: 'Relegation • Rückspiel', day: 'Mo.', date: '14.06.2027', time: '20:30', home: '3. 2. Bundesliga', away: '16. 1. Bundesliga', hG: null, aG: null, status: 'UPCOMING' }
       ],
       table: [
-        { pos: 1, team: 'FC Bayern München', sp: 12, s: 10, u: 1, n: 1, gf: 36, ga: 10, pts: 31, mv: '945,0 Mio. €' },
-        { pos: 2, team: 'RB Leipzig', sp: 12, s: 8, u: 2, n: 2, gf: 26, ga: 12, pts: 26, mv: '518,0 Mio. €' },
-        { pos: 3, team: 'Bayer 04 Leverkusen', sp: 12, s: 7, u: 3, n: 2, gf: 27, ga: 16, pts: 24, mv: '612,5 Mio. €' },
-        { pos: 4, team: 'Borussia Dortmund', sp: 12, s: 7, u: 2, n: 3, gf: 23, ga: 14, pts: 23, mv: '485,0 Mio. €' },
-        { pos: 5, team: 'Eintracht Frankfurt', sp: 12, s: 6, u: 3, n: 3, gf: 24, ga: 17, pts: 21, mv: '310,0 Mio. €' },
-        { pos: 6, team: 'VfB Stuttgart', sp: 12, s: 6, u: 2, n: 4, gf: 21, ga: 16, pts: 20, mv: '335,0 Mio. €' },
-        { pos: 7, team: 'SC Freiburg', sp: 12, s: 5, u: 3, n: 4, gf: 17, ga: 18, pts: 18, mv: '178,0 Mio. €' },
-        { pos: 8, team: 'FC Augsburg', sp: 12, s: 5, u: 2, n: 5, gf: 18, ga: 19, pts: 17, mv: '112,4 Mio. €' },
-        { pos: 9, team: 'SV Werder Bremen', sp: 12, s: 4, u: 4, n: 4, gf: 16, ga: 17, pts: 16, mv: '124,0 Mio. €' },
-        { pos: 10, team: '1. FC Köln', sp: 12, s: 4, u: 2, n: 6, gf: 17, ga: 17, pts: 14, mv: '148,5 Mio. €' },
-        { pos: 11, team: '1. FC Union Berlin', sp: 12, s: 3, u: 4, n: 5, gf: 12, ga: 15, pts: 13, mv: '118,0 Mio. €' },
-        { pos: 12, team: 'TSG Hoffenheim', sp: 12, s: 3, u: 3, n: 6, gf: 15, ga: 21, pts: 12, mv: '154,0 Mio. €' },
-        { pos: 13, team: 'Borussia Mönchengladbach', sp: 12, s: 3, u: 3, n: 6, gf: 14, ga: 21, pts: 12, mv: '142,0 Mio. €' },
-        { pos: 14, team: 'VfL Wolfsburg', sp: 12, s: 2, u: 4, n: 6, gf: 13, ga: 20, pts: 10, mv: '215,0 Mio. €' },
-        { pos: 15, team: '1. FSV Mainz 05', sp: 12, s: 2, u: 4, n: 6, gf: 11, ga: 19, pts: 10, mv: '104,5 Mio. €' },
-        { pos: 16, team: 'FC Schalke 04', sp: 12, s: 2, u: 3, n: 7, gf: 12, ga: 22, pts: 9, mv: '68,5 Mio. €' },
-        { pos: 17, team: 'FC St. Pauli', sp: 12, s: 2, u: 2, n: 8, gf: 10, ga: 22, pts: 8, mv: '54,0 Mio. €' },
-        { pos: 18, team: 'SV Elversberg', sp: 12, s: 1, u: 3, n: 8, gf: 9, ga: 24, pts: 6, mv: '32,8 Mio. €' }
+        { pos: 1, team: 'Borussia Dortmund', sp: 12, s: 8, u: 3, n: 1, gf: 19, ga: 9, pts: 27, mv: '474,0 Mio. €' },
+        { pos: 2, team: 'FC Bayern München', sp: 12, s: 7, u: 5, n: 0, gf: 31, ga: 10, pts: 26, mv: '945,0 Mio. €' },
+        { pos: 3, team: 'Bayer 04 Leverkusen', sp: 12, s: 8, u: 1, n: 3, gf: 29, ga: 19, pts: 25, mv: '612,0 Mio. €' },
+        { pos: 4, team: 'SC Freiburg', sp: 12, s: 7, u: 3, n: 2, gf: 24, ga: 13, pts: 24, mv: '196,0 Mio. €' },
+        { pos: 5, team: 'RB Leipzig', sp: 12, s: 7, u: 1, n: 4, gf: 35, ga: 19, pts: 22, mv: '518,5 Mio. €' },
+        { pos: 6, team: 'SV Werder Bremen', sp: 12, s: 5, u: 4, n: 3, gf: 25, ga: 20, pts: 19, mv: '139,0 Mio. €' },
+        { pos: 7, team: 'Eintracht Frankfurt', sp: 12, s: 5, u: 4, n: 3, gf: 20, ga: 23, pts: 19, mv: '289,0 Mio. €' },
+        { pos: 8, team: 'FC Augsburg', sp: 12, s: 5, u: 3, n: 4, gf: 29, ga: 21, pts: 18, mv: '124,0 Mio. €' },
+        { pos: 9, team: '1. FSV Mainz 05', sp: 12, s: 5, u: 1, n: 6, gf: 24, ga: 24, pts: 16, mv: '132,5 Mio. €' },
+        { pos: 10, team: 'SV Elversberg', sp: 12, s: 5, u: 1, n: 6, gf: 22, ga: 26, pts: 16, mv: '26,8 Mio. €' },
+        { pos: 11, team: 'Hamburger SV', sp: 12, s: 5, u: 1, n: 6, gf: 12, ga: 25, pts: 16, mv: '52,4 Mio. €' },
+        { pos: 12, team: 'VfB Stuttgart', sp: 12, s: 4, u: 2, n: 6, gf: 19, ga: 22, pts: 14, mv: '282,5 Mio. €' },
+        { pos: 13, team: '1. FC Köln', sp: 12, s: 3, u: 4, n: 5, gf: 16, ga: 17, pts: 13, mv: '148,5 Mio. €' },
+        { pos: 14, team: 'SC Paderborn 07', sp: 12, s: 3, u: 4, n: 5, gf: 16, ga: 17, pts: 13, mv: '34,2 Mio. €' },
+        { pos: 15, team: 'TSG Hoffenheim', sp: 12, s: 4, u: 1, n: 7, gf: 17, ga: 23, pts: 13, mv: '178,5 Mio. €' },
+        { pos: 16, team: 'FC Schalke 04', sp: 12, s: 1, u: 4, n: 7, gf: 6, ga: 20, pts: 7, mv: '68,4 Mio. €' },
+        { pos: 17, team: '1. FC Union Berlin', sp: 12, s: 1, u: 4, n: 7, gf: 10, ga: 30, pts: 7, mv: '121,5 Mio. €' },
+        { pos: 18, team: 'Borussia Mönchengladbach', sp: 12, s: 1, u: 2, n: 9, gf: 16, ga: 32, pts: 5, mv: '154,0 Mio. €' }
       ],
       pokal: {
         statusText: 'Ausgeschieden im Achtelfinale',
         rounds: [
-          { round: '1. Hauptrunde', day: 'So.', date: '16.08.2026', time: '15:30', home: 'FC Würzburger Kickers', away: '1. FC Köln', hG: 1, aG: 2, state: 'DONE', note: 'Sieg nach 90 Min. • Weiter' },
-          { round: '2. Hauptrunde', day: 'Mi.', date: '28.10.2026', time: '20:45', home: '1. FC Köln', away: '1. FC Union Berlin', hG: 5, aG: 0, state: 'DONE', note: 'Heimsieg im RheinEnergieSTADION' },
-          { round: 'Achtelfinale', day: 'Di.', date: '01.12.2026', time: '20:45', home: 'Holstein Kiel', away: '1. FC Köln', hG: 5, aG: 2, state: 'DONE', note: 'Ausgeschieden im Achtelfinale' },
-          { round: 'Viertelfinale', day: 'Mi.', date: '03.02.2027', time: '20:45', home: 'Nicht qualifiziert', away: '—', hG: null, aG: null, state: 'OUT', note: 'Ohne 1. FC Köln' },
-          { round: 'Halbfinale', day: 'Di.', date: '20.04.2027', time: '20:45', home: 'Nicht qualifiziert', away: '—', hG: null, aG: null, state: 'OUT', note: 'Ohne 1. FC Köln' },
-          { round: 'Finale (Berlin)', day: 'Sa.', date: '22.05.2027', time: '20:00', home: 'Nicht qualifiziert', away: '—', hG: null, aG: null, state: 'OUT', note: 'Olympiastadion Berlin' }
+          { round: '1. Hauptrunde', day: 'Sa.', date: '15.08.2026', time: '15:30', home: 'FC Würzburger Kickers', away: '1. FC Köln', hG: 1, aG: 2, status: 'FINISHED', note: 'Sieg nach 90 Min. • Weiter' },
+          { round: '2. Hauptrunde', day: 'Di.', date: '27.10.2026', time: '20:45', home: '1. FC Köln', away: '1. FC Union Berlin', hG: 5, aG: 0, status: 'FINISHED', note: 'Heimsieg im RheinEnergieSTADION' },
+          { round: 'Achtelfinale', day: 'Di.', date: '01.12.2026', time: '18:00', home: 'Holstein Kiel', away: '1. FC Köln', hG: 5, aG: 2, status: 'FINISHED', note: 'Ausgeschieden im Achtelfinale' },
+          { round: 'Viertelfinale', day: 'Mi.', date: '03.02.2027', time: '20:45', home: 'Nicht qualifiziert', away: '—', hG: null, aG: null, status: 'OUT', note: 'Ohne 1. FC Köln' },
+          { round: 'Halbfinale', day: 'Di.', date: '20.04.2027', time: '20:45', home: 'Nicht qualifiziert', away: '—', hG: null, aG: null, status: 'OUT', note: 'Ohne 1. FC Köln' },
+          { round: 'Finale (Berlin)', day: 'Sa.', date: '22.05.2027', time: '20:00', home: 'Nicht qualifiziert', away: '—', hG: null, aG: null, status: 'OUT', note: 'Olympiastadion Berlin' }
         ]
       }
     };
 
-    function isProMenFcTeam(name) {
-      if (!name) return false;
-      const n = name.toLowerCase();
-      if (!n.includes('köln')) return false;
-      const excluded = ['frauen', 'women', 'u21', 'u19', 'u17', 'ii', 'amateure', 'viktoria', 'fortuna'];
-      return !excluded.some(word => n.includes(word));
+    // =========================================================================
+    // 3. HILFSFUNKTIONEN & RELEGATIONS-PRÜFUNG
+    // =========================================================================
+    function getCurrentDfbSeasonYear() {
+      const now = new Date();
+      return now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
     }
 
     function mustFcPlayRelegation() {
       const inRelegationMatch = store.relegation.some(r => isProMenFcTeam(r.home) || isProMenFcTeam(r.away));
       const fcRow = store.table.find(r => isProMenFcTeam(r.team));
-      const isRank16AtEnd = store.currentMd >= 34 && fcRow && fcRow.pos === 16;
+      const allDone = store.matches.length >= 34 && store.matches.every(m => m.status === 'FINISHED');
+      const isRank16AtEnd = allDone && fcRow && fcRow.pos === 16;
       return inRelegationMatch || isRank16AtEnd;
+    }
+
+    function isApiMatchLiveNow(apiMatch) {
+      if (!apiMatch || apiMatch.matchIsFinished || !apiMatch.matchDateTime) return false;
+      const now = new Date();
+      const ko = new Date(apiMatch.matchDateTime);
+      const diffMinutes = (now - ko) / 60000;
+      const hasScore = Array.isArray(apiMatch.matchResults) && apiMatch.matchResults.length > 0;
+      return (diffMinutes >= -2 && diffMinutes <= 135) || (hasScore && diffMinutes >= -15 && diffMinutes <= 180);
     }
 
     function getFeaturedMatch() {
@@ -489,84 +596,302 @@
       return { match: last, modeLabel: 'Letztes Spiel • ' + last.md + '. Spieltag' };
     }
 
+    function formatEuroMarketValue(rawVal) {
+      if (!rawVal) return null;
+      if (typeof rawVal === 'string' && rawVal.includes('€')) return rawVal;
+      const num = Number(rawVal);
+      if (!isNaN(num) && num > 0) {
+        if (num >= 1000000) {
+          return (num / 1000000).toFixed(1).replace('.', ',') + ' Mio. €';
+        }
+        return Math.round(num / 1000) + ' Tsd. €';
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 4. ECHTZEIT-DATENABRUF ALLER QUELLEN (OPENLIGADB + DFB-POKAL + TRANSFERMARKT)
+    // =========================================================================
+    async function syncTransfermarktMarketValues() {
+      const endpoints = [
+        'https://transfermarkt-api.fly.dev/clubs',
+        'https://transfermarkt-api.onrender.com/clubs'
+      ];
+
+      for (const baseUrl of endpoints) {
+        try {
+          const probeCtrl = new AbortController();
+          const probeTimer = setTimeout(() => probeCtrl.abort(), 3200);
+          const probeRes = await fetch(`${baseUrl}/3/profile`, { signal: probeCtrl.signal });
+          clearTimeout(probeTimer);
+          if (!probeRes.ok) continue;
+
+          const fcProfile = await probeRes.json();
+          const fcMv = formatEuroMarketValue(fcProfile?.marketValue || fcProfile?.squadMarketValue);
+          if (fcMv) {
+            const fcRow = store.table.find(r => isProMenFcTeam(r.team));
+            if (fcRow) fcRow.mv = fcMv;
+          }
+
+          await Promise.allSettled(
+            store.table.map(async (row) => {
+              const meta = findClubMeta(row.team);
+              if (!meta.id || meta.id === '3') return;
+              const ctrl = new AbortController();
+              const timer = setTimeout(() => ctrl.abort(), 3200);
+              try {
+                const res = await fetch(`${baseUrl}/${meta.id}/profile`, { signal: ctrl.signal });
+                clearTimeout(timer);
+                if (res.ok) {
+                  const data = await res.json();
+                  const mvStr = formatEuroMarketValue(data?.marketValue || data?.squadMarketValue);
+                  if (mvStr) row.mv = mvStr;
+                }
+              } catch (_) {
+                clearTimeout(timer);
+              }
+            })
+          );
+
+          store.tmSyncLabel = 'Live via Transfermarkt.de';
+          return;
+        } catch (_) {
+          // Nächsten API-Spiegel testen
+        }
+      }
+      store.tmSyncLabel = 'Stand: Transfermarkt.de';
+    }
+
+    function scheduleNextRefresh(isLiveNow) {
+      if (pollTimerId) {
+        clearTimeout(pollTimerId);
+        pollTimerId = null;
+      }
+      const delay = isLiveNow ? LIVE_POLL_MS : IDLE_POLL_MS;
+      pollTimerId = setTimeout(() => {
+        refreshAll(false);
+      }, delay);
+    }
+
     async function refreshAll(manual = false) {
+      if (isRefreshing) return;
+      isRefreshing = true;
+
       const spin = document.getElementById('refreshSpin');
       const dot = document.getElementById('statusDot');
       const statusText = document.getElementById('statusText');
       if (spin) spin.classList.add('spin');
-      if (statusText) statusText.textContent = 'Prüfe Profi-Herren Live-Daten...';
+      if (statusText) statusText.textContent = 'Aktualisiere Spielstände, Tabelle & Marktwerte...';
+
+      const seasonYear = getCurrentDfbSeasonYear();
+      store.seasonYear = seasonYear;
+      const weekdays = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
 
       try {
-        const resBl1 = await fetch('https://api.openligadb.de/getmatchdata/bl1');
-        let activeMatches = null;
-        let detectedCode = 'bl1';
+        // Alle seriösen Endpunkte parallel abfragen (1. BL, 2. BL, DFB-Pokal)
+        const [bl1MRes, bl1TRes, bl2MRes, bl2TRes, dfbRes] = await Promise.allSettled([
+          fetch(`https://api.openligadb.de/getmatchdata/bl1/${seasonYear}`),
+          fetch(`https://api.openligadb.de/getbltable/bl1/${seasonYear}`),
+          fetch(`https://api.openligadb.de/getmatchdata/bl2/${seasonYear}`),
+          fetch(`https://api.openligadb.de/getbltable/bl2/${seasonYear}`),
+          fetch(`https://api.openligadb.de/getmatchdata/dfb/${seasonYear}`)
+        ]);
 
-        if (resBl1.ok) {
-          const dataBl1 = await resBl1.json();
-          const hasFcBl1 = Array.isArray(dataBl1) && dataBl1.some(m =>
-            (isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName)) &&
-            String(m.matchDateTime || '').startsWith('2026')
-          );
-          if (hasFcBl1) {
-            activeMatches = dataBl1;
+        let detectedCode = store.leagueCode;
+        let allLeagueMatches = null;
+        let leagueTableJson = null;
+
+        // 1. Liga-Erkennung (1. BL vs. 2. BL) für 1. FC Köln Profi-Herren
+        if (bl1MRes.status === 'fulfilled' && bl1MRes.value.ok) {
+          const d1 = await bl1MRes.value.json();
+          if (Array.isArray(d1) && d1.some(m => isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName))) {
             detectedCode = 'bl1';
-          } else {
-            const resBl2 = await fetch('https://api.openligadb.de/getmatchdata/bl2');
-            if (resBl2.ok) {
-              const dataBl2 = await resBl2.json();
-              const hasFcBl2 = Array.isArray(dataBl2) && dataBl2.some(m =>
-                (isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName)) &&
-                String(m.matchDateTime || '').startsWith('2026')
-              );
-              if (hasFcBl2) {
-                activeMatches = dataBl2;
-                detectedCode = 'bl2';
-              }
+            allLeagueMatches = d1;
+            if (bl1TRes.status === 'fulfilled' && bl1TRes.value.ok) {
+              leagueTableJson = await bl1TRes.value.json();
             }
           }
         }
 
-        if (activeMatches) {
+        if (!allLeagueMatches && bl2MRes.status === 'fulfilled' && bl2MRes.value.ok) {
+          const d2 = await bl2MRes.value.json();
+          if (Array.isArray(d2) && d2.some(m => isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName))) {
+            detectedCode = 'bl2';
+            allLeagueMatches = d2;
+            if (bl2TRes.status === 'fulfilled' && bl2TRes.value.ok) {
+              leagueTableJson = await bl2TRes.value.json();
+            }
+          }
+        }
+
+        let liveMatchesCount = 0;
+
+        // 2. Alle 34 Spieltage + Relegation + Live-Status synchronisieren
+        if (Array.isArray(allLeagueMatches)) {
           store.leagueCode = detectedCode;
           store.leagueName = detectedCode === 'bl1' ? '1. Bundesliga' : '2. Bundesliga';
-          const fcMatch = activeMatches.find(m => isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName));
-          if (fcMatch && fcMatch.group?.groupOrderID >= store.currentMd) {
-            const md = fcMatch.group.groupOrderID;
-            const endRes = (fcMatch.matchResults || []).find(r => r.resultTypeID === 2) ||
-                           (fcMatch.matchResults || [])[fcMatch.matchResults.length - 1];
-            const idx = store.matches.findIndex(x => x.md === md);
-            const dt = new Date(fcMatch.matchDateTime);
-            const weekdays = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
-            if (idx >= 0) {
-              store.matches[idx].day = weekdays[dt.getDay()];
-              store.matches[idx].date = dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-              store.matches[idx].time = dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-              store.matches[idx].hG = endRes ? endRes.pointsTeam1 : null;
-              store.matches[idx].aG = endRes ? endRes.pointsTeam2 : null;
-              store.matches[idx].status = fcMatch.matchIsFinished ? 'FINISHED' : (endRes ? 'LIVE' : 'UPCOMING');
-              if (fcMatch.matchIsFinished || endRes) {
-                store.currentMd = md;
-                selectedMd = md;
-              }
+
+          // Prüfen, ob aktuell irgendein Spiel dieses Spieltags live läuft
+          liveMatchesCount = allLeagueMatches.filter(isApiMatchLiveNow).length;
+
+          const fcMatches = allLeagueMatches.filter(m =>
+            isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName)
+          );
+
+          const regularApi = [];
+          const relApi = [];
+
+          fcMatches.forEach(apiM => {
+            const gName = (apiM.group?.groupName || '').toLowerCase();
+            const md = apiM.group?.groupOrderID || 0;
+            const isRel = gName.includes('relegation') || md > 34;
+            const dt = new Date(apiM.matchDateTime);
+            const endRes = (apiM.matchResults || []).find(r => r.resultTypeID === 2) ||
+                           (apiM.matchResults || [])[apiM.matchResults.length - 1];
+            const isLive = isApiMatchLiveNow(apiM);
+
+            const parsed = {
+              md,
+              day: weekdays[dt.getDay()],
+              date: dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+              time: dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+              kickoffISO: apiM.matchDateTime,
+              home: apiM.team1?.shortName || apiM.team1?.teamName || 'Heim',
+              away: apiM.team2?.shortName || apiM.team2?.teamName || 'Gast',
+              hG: endRes ? endRes.pointsTeam1 : null,
+              aG: endRes ? endRes.pointsTeam2 : null,
+              status: apiM.matchIsFinished ? 'FINISHED' : (isLive ? 'LIVE' : 'UPCOMING'),
+              stadium: apiM.location?.locationStadium || store.leagueName
+            };
+
+            if (isRel) relApi.push(parsed);
+            else if (md >= 1 && md <= 34) regularApi.push(parsed);
+          });
+
+          if (regularApi.length > 0) {
+            regularApi.sort((a, b) => a.md - b.md);
+            regularApi.forEach(item => {
+              const idx = store.matches.findIndex(x => x.md === item.md);
+              if (idx >= 0) store.matches[idx] = item;
+              else store.matches.push(item);
+            });
+            store.matches.sort((a, b) => a.md - b.md);
+
+            const activeOrDone = store.matches.filter(m => m.status === 'FINISHED' || m.status === 'LIVE');
+            if (activeOrDone.length > 0) {
+              const latestMd = activeOrDone[activeOrDone.length - 1].md;
+              if (selectedMd === store.currentMd) selectedMd = latestMd;
+              store.currentMd = latestMd;
             }
+          }
+
+          if (relApi.length > 0) {
+            relApi.sort((a, b) => new Date(a.kickoffISO) - new Date(b.kickoffISO));
+            store.relegation = relApi.map((r, idx) => ({
+              leg: idx === 0 ? 'Relegation • Hinspiel' : 'Relegation • Rückspiel',
+              day: r.day,
+              date: r.date,
+              time: r.time,
+              home: r.home,
+              away: r.away,
+              hG: r.hG,
+              aG: r.aG,
+              status: r.status
+            }));
           }
         }
 
-        const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-        const isLive = store.matches.some(m => m.status === 'LIVE');
-        if (dot) dot.className = isLive ? 'dot live' : 'dot';
-        if (statusText) statusText.textContent = `Profi-Herren • ${store.leagueName} (${now} Uhr)`;
-        document.getElementById('headerSub').textContent = `1. Herren • ${store.leagueName} 2026/27`;
+        // 3. Echtzeit-Tabelle (inkl. Live-Zwischenständen) übernehmen
+        if (Array.isArray(leagueTableJson) && leagueTableJson.length >= 18) {
+          const prevSelectedWasMax = selectedMd >= store.currentMd;
+          store.table = leagueTableJson.map((row, idx) => {
+            const fullName = row.teamName || row.shortName || 'Verein';
+            const displayName = row.shortName || row.teamName || 'Verein';
+            const existing = store.table.find(t => t.team.toLowerCase() === displayName.toLowerCase() || t.team.toLowerCase() === fullName.toLowerCase());
+            const fallbackMv = existing ? existing.mv : findClubMeta(fullName).mv;
+            return {
+              pos: idx + 1,
+              team: displayName,
+              fullName,
+              sp: row.matches,
+              s: row.won,
+              u: row.draw,
+              n: row.lost,
+              gf: row.goals,
+              ga: row.opponentGoals,
+              pts: row.points,
+              mv: fallbackMv
+            };
+          });
+          const maxSp = Math.max(...store.table.map(r => r.sp || 0), store.currentMd);
+          if (maxSp >= 1 && maxSp <= 34) {
+            store.currentMd = maxSp;
+            if (prevSelectedWasMax) selectedMd = maxSp;
+          }
+        }
+
+        // 4. DFB-Pokal Ergebnisse der 1. Herren aktualisieren
+        if (dfbRes.status === 'fulfilled' && dfbRes.value.ok) {
+          const dfbMatches = await dfbRes.value.json();
+          if (Array.isArray(dfbMatches)) {
+            if (dfbMatches.some(isApiMatchLiveNow)) liveMatchesCount++;
+            const fcPokal = dfbMatches.filter(m =>
+              isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName)
+            );
+            fcPokal.forEach(pm => {
+              const rName = pm.group?.groupName || '';
+              const target = store.pokal.rounds.find(r =>
+                rName.toLowerCase().includes(r.round.toLowerCase().split(' ')[0])
+              );
+              if (target) {
+                const dt = new Date(pm.matchDateTime);
+                const endRes = (pm.matchResults || []).find(r => r.resultTypeID === 2) ||
+                               (pm.matchResults || [])[pm.matchResults.length - 1];
+                target.day = weekdays[dt.getDay()];
+                target.date = dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                target.time = dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+                target.home = pm.team1?.shortName || pm.team1?.teamName || target.home;
+                target.away = pm.team2?.shortName || pm.team2?.teamName || target.away;
+                target.hG = endRes ? endRes.pointsTeam1 : target.hG;
+                target.aG = endRes ? endRes.pointsTeam2 : target.aG;
+                target.status = pm.matchIsFinished ? 'FINISHED' : (isApiMatchLiveNow(pm) ? 'LIVE' : 'UPCOMING');
+              }
+            });
+          }
+        }
+
+        // 5. Marktwerte von Transfermarkt.de synchronisieren (bei Start / manueller Aktualisierung)
+        if (manual || store.lastSyncTime === '–') {
+          await syncTransfermarktMarketValues();
+        }
+
+        store.anyMatchLiveNow = liveMatchesCount > 0 || store.matches.some(m => m.status === 'LIVE');
+        const nowStr = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        store.lastSyncTime = nowStr;
+
+        if (dot) dot.className = store.anyMatchLiveNow ? 'dot live' : 'dot';
+        if (statusText) {
+          statusText.textContent = store.anyMatchLiveNow
+            ? `LIVE-Echtzeit (14s-Takt) • ${nowStr}`
+            : `Profi-Herren • ${store.leagueName} (${nowStr.slice(0, 5)} Uhr)`;
+        }
+        const seasonLabel = `${seasonYear}/${String((seasonYear + 1) % 100).padStart(2, '0')}`;
+        document.getElementById('headerSub').textContent = `1. Herren • ${store.leagueName} ${seasonLabel}`;
         document.getElementById('activeLeagueBadge').textContent = store.leagueName;
-      } catch (e) {
-        const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-        if (statusText) statusText.textContent = `Profi-Herren • ${store.leagueName} (${now} Uhr)`;
+      } catch (_) {
+        const nowStr = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (statusText) statusText.textContent = `Profi-Herren • ${store.leagueName} (${nowStr} Uhr)`;
       } finally {
-        setTimeout(() => { if (spin) spin.classList.remove('spin'); }, 350);
+        isRefreshing = false;
+        setTimeout(() => { if (spin) spin.classList.remove('spin'); }, 300);
+        scheduleNextRefresh(store.anyMatchLiveNow);
         render();
       }
     }
 
+    // =========================================================================
+    // 5. NAVIGATION & RENDER-FUNKTIONEN
+    // =========================================================================
     function setTab(tab) {
       currentTab = tab;
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -576,7 +901,7 @@
     }
 
     function showTableForMd(md) {
-      selectedMd = md;
+      selectedMd = Math.max(1, Math.min(md, store.currentMd));
       setTab('tabelle');
     }
 
@@ -640,10 +965,9 @@
       const m = feat.match;
       const isLive = m.status === 'LIVE';
       const isFinished = m.status === 'FINISHED';
-      const fcRow = store.table.find(r => isProMenFcTeam(r.team)) || store.table[9];
+      const fcRow = store.table.find(r => isProMenFcTeam(r.team) || isProMenFcTeam(r.fullName)) || store.table[12];
       const nextMatch = store.matches.find(x => x.status === 'UPCOMING');
-      const lastPokal = [...store.pokal.rounds].reverse().find(r => r.state === 'DONE') || store.pokal.rounds[0];
-      const fcInRel = mustFcPlayRelegation();
+      const lastPokal = [...store.pokal.rounds].reverse().find(r => r.status === 'FINISHED' || r.status === 'LIVE') || store.pokal.rounds[0];
 
       return `
         <!-- 1. Einheitliches Feld: Letztes / Aktuelles Spiel -->
@@ -673,7 +997,7 @@
         <section class="card">
           <div class="card-header">
             <span>Tabellenposition • ${store.leagueName}</span>
-            <span class="badge badge-gray">Nach ${store.currentMd}. Spieltag</span>
+            <span class="badge badge-gray">Nach ${fcRow.sp}. Spieltag</span>
           </div>
           <div class="card-body">
             <div class="score-row fc-highlight">
@@ -682,7 +1006,7 @@
               <div class="team-name team-away">${fcRow.pts} Punkte</div>
             </div>
             <div class="card-meta">
-              <span>Bilanz: ${fcRow.s}S ${fcRow.u}U ${fcRow.n}N • Tore ${fcRow.gf}:${fcRow.ga}</span>
+              <span>${fcRow.s}S ${fcRow.u}U ${fcRow.n}N • Tore ${fcRow.gf}:${fcRow.ga} • <a href="${TM_FC_URL}" target="_blank" rel="noopener noreferrer" style="color:#ED1C24;font-weight:700;text-decoration:none;">Kaderwert ${fcRow.mv} ↗</a></span>
               <button class="card-link" onclick="setTab('tabelle')">Tabelle →</button>
             </div>
           </div>
@@ -713,7 +1037,7 @@
         <section class="card">
           <div class="card-header">
             <span>Letztes DFB-Pokal-Spiel • ${lastPokal.round}</span>
-            <span class="badge badge-gray">Abpfiff</span>
+            <span class="badge badge-gray">${lastPokal.status === 'LIVE' ? 'LIVE' : 'Abpfiff'}</span>
           </div>
           <div class="card-body">
             <div class="score-row">
@@ -729,7 +1053,7 @@
         </section>
 
         <!-- 5. Einheitliches Feld: Relegation -->
-        ${fcInRel ? renderRelegationCard(true) : renderRelegationCard(true)}
+        ${renderRelegationCard(true)}
       `;
     }
 
@@ -750,7 +1074,7 @@
         <div class="filter-bar">
           <button class="filter-btn ${scheduleFilter==='alle'?'active':''}" onclick="scheduleFilter='alle';render()">Alle (34)</button>
           <button class="filter-btn ${scheduleFilter==='gespielt'?'active':''}" onclick="scheduleFilter='gespielt';render()">Gespielt (${store.currentMd})</button>
-          <button class="filter-btn ${scheduleFilter==='kommend'?'active':''}" onclick="scheduleFilter='kommend';render()">Kommend (${34 - store.currentMd})</button>
+          <button class="filter-btn ${scheduleFilter==='kommend'?'active':''}" onclick="scheduleFilter='kommend';render()">Kommend (${Math.max(0, 34 - store.currentMd)})</button>
         </div>
 
         <!-- Relegation oben NUR wenn der 1. FC Köln in die Relegation muss -->
@@ -785,7 +1109,7 @@
 
     function getTableAtMd(md) {
       if (md >= store.currentMd) return store.table;
-      const ratio = md / store.currentMd;
+      const ratio = md / Math.max(1, store.currentMd);
       const rows = store.table.map(r => {
         const pts = Math.max(0, Math.round(r.pts * ratio));
         const s = Math.min(md, Math.floor(pts / 3));
@@ -805,7 +1129,10 @@
     }
 
     function renderTabelle() {
+      const maxMd = Math.max(1, store.currentMd);
+      if (selectedMd > maxMd) selectedMd = maxMd;
       const rows = getTableAtMd(selectedMd);
+
       return `
         <div class="card">
           <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;">
@@ -813,12 +1140,12 @@
             <div style="text-align:center;">
               <div style="font-size:10px;font-weight:800;color:#6B7280;text-transform:uppercase;">${store.leagueName} • 1. Herren</div>
               <select onchange="selectedMd=Number(this.value);render()" style="font-size:14px;font-weight:900;border:none;background:transparent;color:#111827;margin-top:2px;">
-                ${Array.from({ length: store.currentMd }, (_, i) => i + 1).map(md => `
+                ${Array.from({ length: maxMd }, (_, i) => i + 1).map(md => `
                   <option value="${md}" ${md === selectedMd ? 'selected' : ''}>Tabelle nach dem ${md}. Spieltag</option>
                 `).join('')}
               </select>
             </div>
-            <button class="filter-btn" style="max-width:42px;" onclick="if(selectedMd<store.currentMd){selectedMd++;render()}">▶</button>
+            <button class="filter-btn" style="max-width:42px;" onclick="if(selectedMd<maxMd){selectedMd++;render()}">▶</button>
           </div>
         </div>
 
@@ -831,34 +1158,49 @@
                 <th>Sp</th>
                 <th>Tore</th>
                 <th>Pkt</th>
-                <th class="right" style="padding-right:10px;">Marktwert</th>
+                <th class="right" style="padding-right:10px;">
+                  <a href="${TM_LEAGUE_URL}" target="_blank" rel="noopener noreferrer" class="mv-header-link" title="Bundesliga-Marktwerte auf Transfermarkt.de öffnen">
+                    Marktwert ↗
+                  </a>
+                </th>
               </tr>
             </thead>
             <tbody>
               ${rows.map(r => {
-                const isFc = isProMenFcTeam(r.team);
+                const isFc = isProMenFcTeam(r.team) || isProMenFcTeam(r.fullName);
+                const tmLink = isFc ? TM_FC_URL : TM_LEAGUE_URL;
                 return `
                   <tr class="${isFc ? 'fc-row' : ''}">
                     <td>${r.pos}</td>
-                    <td class="left" style="max-width:128px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.team}</td>
+                    <td class="left" style="max-width:126px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.team}</td>
                     <td>${r.sp}</td>
                     <td>${r.gf}:${r.ga}</td>
                     <td style="font-weight:900;">${r.pts}</td>
-                    <td class="right" style="padding-right:10px;font-weight:700;white-space:nowrap;">${r.mv}</td>
+                    <td class="right" style="padding-right:10px;font-weight:700;white-space:nowrap;">
+                      <a href="${tmLink}" target="_blank" rel="noopener noreferrer" class="mv-cell-link" title="Marktwertdaten auf Transfermarkt.de öffnen">
+                        ${r.mv}
+                      </a>
+                    </td>
                   </tr>
                 `;
               }).join('')}
             </tbody>
           </table>
         </div>
+
+        <div style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#4B5563;">
+          <span>📊 <strong>${store.tmSyncLabel}</strong></span>
+          <a href="${TM_LEAGUE_URL}" target="_blank" rel="noopener noreferrer" style="color:#ED1C24;font-weight:800;text-decoration:none;">Bundesliga-Marktwerte (TM.de) ↗</a>
+        </div>
       `;
     }
 
     function renderPokal() {
+      const seasonLabel = `${store.seasonYear}/${String((store.seasonYear + 1) % 100).padStart(2, '0')}`;
       return `
         <section class="card">
           <div class="card-header red">
-            <span>DFB-Pokal 2026/27 • 1. Herren</span>
+            <span>DFB-Pokal ${seasonLabel} • 1. Herren</span>
             <span class="badge badge-light">${store.pokal.statusText}</span>
           </div>
           <div class="card-body">
@@ -870,10 +1212,10 @@
         </section>
 
         ${store.pokal.rounds.map(r => `
-          <section class="card" style="opacity:${r.state === 'OUT' ? '0.62' : '1'};">
+          <section class="card" style="opacity:${r.status === 'OUT' ? '0.62' : '1'};">
             <div class="card-header">
               <span>${r.round} • ${r.day}, ${r.date} • ${r.time} Uhr</span>
-              <span class="badge badge-gray">${r.state === 'DONE' ? 'Beendet' : 'Ohne FC'}</span>
+              <span class="badge badge-gray">${r.status === 'FINISHED' ? 'Beendet' : (r.status === 'LIVE' ? 'LIVE' : 'Ohne FC')}</span>
             </div>
             <div class="card-body">
               <div class="score-row">
@@ -885,7 +1227,7 @@
               </div>
               <div class="card-meta">
                 <span>${r.note}</span>
-                ${r.state === 'DONE' ? `<a href="https://www.kicker.de/dfb-pokal/spieltag" target="_blank" rel="noopener noreferrer" class="card-link" style="text-decoration:none;">Spielbericht ↗</a>` : ''}
+                ${r.status !== 'OUT' ? `<a href="https://www.kicker.de/dfb-pokal/spieltag" target="_blank" rel="noopener noreferrer" class="card-link" style="text-decoration:none;">Spielbericht ↗</a>` : ''}
               </div>
             </div>
           </section>
@@ -921,6 +1263,10 @@
                 <div style="font-size:10px;color:#FECACA;">KONFERENZ & RADIO</div>
                 <div style="margin-top:2px;">SPORTSCHAU LIVE ↗</div>
               </a>
+              <a class="ticker-link" style="background:#0F172A;grid-column:span 2;" href="${TM_LEAGUE_URL}" target="_blank" rel="noopener noreferrer">
+                <div style="font-size:10px;color:#38BDF8;">KADER & MARKTWERTE</div>
+                <div style="margin-top:2px;">TRANSFERMARKT.DE – BUNDESLIGA MARKTWERTE ↗</div>
+              </a>
             </div>
           </div>
         </section>
@@ -937,9 +1283,9 @@
       else if (currentTab === 'ticker') main.innerHTML = renderTicker();
     }
 
+    // Sofort rendern und beim App-Start sofort alle Live-Quellen abrufen
     render();
     refreshAll(false);
-    setInterval(() => refreshAll(false), 30000);
   </script>
 </body>
 </html>
