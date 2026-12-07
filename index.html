@@ -4,109 +4,609 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ED1C24" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <title>1. FC Köln – Profi-Herren Matchcenter</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #EFEFEF;
-      color: #111827;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-    .app-shell {
-      width: 100%;
-      max-width: 480px;
-      background: #F4F5F7;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
-      padding-bottom: 76px;
-    }
-    .top-bar {
-      background: linear-gradient(135deg, #ED1C24 0%, #C81018 100%);
-      color: #FFFFFF;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #EFEFEF; color: #111827; display: flex; justify-content: center; min-height: 100vh; }
+    .app-shell { width: 100%; max-width: 480px; background: #F4F5F7; min-height: 100vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.12); padding-bottom: 76px; }
+    .top-bar { background: linear-gradient(135deg, #ED1C24 0%, #C81018 100%); color: #FFF; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .fc-crest {
-      width: 56px;
-      height: 56px;
-      background: #FFFFFF;
-      border-radius: 14px;
-      padding: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
-      flex-shrink: 0;
-    }
+    .fc-crest { width: 54px; height: 54px; background: #FFF; border-radius: 14px; padding: 2px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.22); flex-shrink: 0; }
     .brand-title { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; }
     .brand-sub { font-size: 11px; color: #FEE2E2; font-weight: 600; margin-top: 2px; }
-    .btn-refresh {
-      background: #FFFFFF;
-      color: #ED1C24;
-      border: none;
-      border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
-      flex-shrink: 0;
-    }
+    .btn-refresh { background: #FFF; color: #ED1C24; border: none; border-radius: 999px; padding: 8px 13px; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.16); flex-shrink: 0; }
     .btn-refresh:active { transform: scale(0.96); }
     .spin { animation: spin 0.7s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
-
-    .status-bar {
-      background: #18181B;
-      color: #E4E4E7;
-      padding: 6px 14px;
-      font-size: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .status-bar { background: #18181B; color: #E4E4E7; padding: 6px 14px; font-size: 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .status-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; flex-shrink: 0; }
     .dot.live { background: #F59E0B; animation: pulse 1.2s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
-    .league-pill {
-      background: #27272A;
-      color: #F4F4F5;
-      border: 1px solid #3F3F46;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 10px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
+    .league-pill { background: #27272A; color: #F4F4F5; border: 1px solid #3F3F46; border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 800; white-space: nowrap; }
     main { padding: 12px 14px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+    .card { background: #FFF; border: 1px solid #E5E7EB; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card-header { background: #F9FAFB; border-bottom: 1px solid #E5E7EB; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; color: #374151; }
+    .card-header.red { background: linear-gradient(90deg, #ED1C24 0%, #B91C1C 100%); color: #FFF; border-bottom: none; }
+    .card-header.amber { background: #FEF3C7; color: #92400E; border-bottom-color: #FDE68A; }
+    .card-body { padding: 12px 14px; }
+    .card-link { color: #ED1C24; font-size: 11px; font-weight: 800; background: none; border: none; cursor: pointer; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+    .badge-light { background: rgba(255,255,255,0.22); color: #FFF; }
+    .badge-live { background: #FBBF24; color: #111827; }
+    .badge-gray { background: #E5E7EB; color: #374151; }
+    .badge-amber { background: #FDE68A; color: #78350F; }
+    .badge-red { background: #FEE2E2; color: #B91C1C; }
+    .score-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 12px; padding: 11px 10px; min-height: 58px; }
+    .score-row.fc-highlight { background: #FEF2F2; border-color: #FECACA; }
+    .team-name { flex: 1; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-home { text-align: right; }
+    .team-away { text-align: left; }
+    .fc-red { color: #ED1C24; }
+    .center-pill { min-width: 96px; padding: 6px 10px; background: #111827; color: #FFF; border-radius: 9px; text-align: center; font-size: 17px; font-weight: 900; letter-spacing: 0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .center-pill.red-pill { background: #ED1C24; font-size: 16px; }
+    .center-pill.light-pill { background: #FFF; color: #111827; border: 1px solid #D1D5DB; font-size: 11px; line-height: 1.25; padding: 5px 8px; }
+    .card-meta { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #6B7280; }
+    .filter-bar { display: flex; gap: 6px; }
+    .filter-btn { flex: 1; padding: 7px 6px; border-radius: 9px; border: 1px solid #D1D5DB; background: #FFF; font-size: 11px; font-weight: 700; color: #4B5563; cursor: pointer; }
+    .filter-btn:active:not(:disabled) { transform: scale(0.95); background: #F3F4F6; }
+    .filter-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .filter-btn.active { background: #111827; color: #FFF; border-color: #111827; }
+    .relegation-box { background: #FFFBEB; border: 1.5px solid #F59E0B; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .relegation-box.urgent { background: #FEF2F2; border-color: #ED1C24; box-shadow: 0 3px 10px rgba(237,28,36,0.12); }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th { background: #F9FAFB; color: #6B7280; font-weight: 800; padding: 8px 4px; border-bottom: 1px solid #E5E7EB; text-align: center; }
+    th.left, td.left { text-align: left; }
+    th.right, td.right { text-align: right; }
+    td { padding: 8px 4px; border-bottom: 1px solid #F3F4F6; text-align: center; font-variant-numeric: tabular-nums; }
+    tr.fc-row { background: #FEF2F2; color: #ED1C24; font-weight: 900; }
+    .mv-header-link { color: #ED1C24; text-decoration: none; font-weight: 800; display: inline-flex; align-items: center; gap: 2px; }
+    .mv-cell-link { color: inherit; text-decoration: none; border-bottom: 1px dotted #9CA3AF; }
+    .ticker-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ticker-link { display: block; text-decoration: none; padding: 11px; border-radius: 12px; color: #FFF; font-size: 12px; font-weight: 800; }
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #FFF; border-top: 1px solid #E5E7EB; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 30; box-shadow: 0 -2px 10px rgba(0,0,0,0.06); }
+    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; border-radius: 10px; color: #6B7280; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .nav-item.active { color: #ED1C24; background: #FEF2F2; font-weight: 900; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="fc-crest" title="1. FC Köln – 1. Herren">
+          <svg viewBox="0 0 220 245" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="78" cy="164" r="66" fill="#ED1C24"/>
+            <circle cx="78" cy="164" r="59" fill="none" stroke="#FFF" stroke-width="3.5"/>
+            <path d="M46 196 L46 135 L54 114 L62 135 L62 146 L73 146 L73 135 L81 114 L89 135 L89 196 Z" fill="#18181B"/>
+            <polygon points="54,114 51,124 57,124" fill="#FFF"/>
+            <polygon points="81,114 78,124 84,124" fill="#FFF"/>
+            <g transform="rotate(-13 78 164)">
+              <rect x="16" y="150" width="124" height="23" rx="2" fill="#FFF"/>
+              <text x="78" y="167" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="21" fill="#ED1C24">1. FC</text>
+              <rect x="33" y="176" width="90" height="20" rx="2" fill="#18181B"/>
+              <text x="78" y="191" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="16" fill="#FFF">KÖLN</text>
+            </g>
+            <path d="M84 44 C92 22,108 11,121 9 C114 19,104 31,96 46 Z" fill="#FFF" stroke="#18181B" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M95 45 C106 23,122 13,134 12 C125 22,114 34,104 48 Z" fill="#FFF" stroke="#18181B" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M76 47 C72 56,65 67,65 75 C65 81,70 84,75 84 L74 96 L81 90 L86 97 L88 85 C97 82,104 74,106 65 C107 55,101 47,91 45 C84 44,79 45,76 47 Z" fill="#FFF" stroke="#18181B" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M98 76 C115 80,138 89,162 108 C178 121,187 137,185 153 C184 162,178 168,171 171 L184 218 L173 221 L162 184 L154 224 L143 224 L152 173 C140 169,128 160,117 148 L96 125 L66 125 L63 116 L93 114 L82 104 L55 108 L53 99 L83 94 C89 87,94 81,98 76 Z" fill="#FFF" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">1. FC Köln</div>
+          <div class="brand-sub" id="headerSub">1. Herren • 1. Bundesliga 2026/27</div>
+        </div>
+      </div>
+      <button class="btn-refresh" onclick="refreshAll(true)">
+        <span id="refreshSpin">🔄</span>
+        <span>Aktualisieren</span>
+      </button>
+    </header>
 
-    .card {
-      background: #FFFFFF;
-      border: 1px solid #E5E7EB;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    <div class="status-bar">
+      <div class="status-left">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Stand nach 12. Spieltag • Bereit</span>
+      </div>
+      <span class="league-pill" id="activeLeagueBadge">1. Bundesliga</span>
+    </div>
+
+    <main id="appMain"></main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-aktuell" onclick="setTab('aktuell')"><span>🏠</span><span>Aktuell</span></button>
+      <button class="nav-item" id="nav-spieltage" onclick="setTab('spieltage')"><span>📅</span><span>Spieltage</span></button>
+      <button class="nav-item" id="nav-tabelle" onclick="setTab('tabelle')"><span>📊</span><span>Tabelle</span></button>
+      <button class="nav-item" id="nav-pokal" onclick="setTab('pokal')"><span>🏆</span><span>DFB-Pokal</span></button>
+      <button class="nav-item" id="nav-ticker" onclick="setTab('ticker')"><span>📢</span><span>Ticker</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'fc_koeln_matchcenter_state_2026_v4';
+    const LIVE_POLL_MS = 14000;
+    const IDLE_POLL_MS = 120000;
+    const TM_LEAGUE_URL = 'https://www.transfermarkt.de/bundesliga/startseite/wettbewerb/L1';
+    const TM_FC_URL = 'https://www.transfermarkt.de/1-fc-koln/kader/verein/3';
+
+    let currentTab = 'aktuell';
+    let selectedMd = 12;
+    let scheduleFilter = 'alle';
+    let isRefreshing = false;
+    let pollTimerId = null;
+
+    const clubMarketData = [
+      { keys: ['bayern'], id: '27', mv: '1,04 Mrd. €' },
+      { keys: ['dortmund'], id: '16', mv: '587,9 Mio. €' },
+      { keys: ['leverkusen'], id: '15', mv: '520,5 Mio. €' },
+      { keys: ['leipzig'], id: '23826', mv: '515,0 Mio. €' },
+      { keys: ['stuttgart'], id: '79', mv: '409,9 Mio. €' },
+      { keys: ['frankfurt'], id: '24', mv: '336,0 Mio. €' },
+      { keys: ['hoffenheim'], id: '533', mv: '311,3 Mio. €' },
+      { keys: ['freiburg'], id: '60', mv: '285,6 Mio. €' },
+      { keys: ['mainz'], id: '39', mv: '167,8 Mio. €' },
+      { keys: ['augsburg'], id: '167', mv: '166,3 Mio. €' },
+      { keys: ['köln', 'koeln'], id: '3', mv: '154,1 Mio. €' },
+      { keys: ['hamburger', 'hsv'], id: '41', mv: '141,0 Mio. €' },
+      { keys: ['gladbach', 'mönchengladbach'], id: '18', mv: '139,4 Mio. €' },
+      { keys: ['bremen', 'werder'], id: '86', mv: '126,4 Mio. €' },
+      { keys: ['union'], id: '89', mv: '117,3 Mio. €' },
+      { keys: ['schalke'], id: '33', mv: '74,5 Mio. €' },
+      { keys: ['elversberg'], id: '64', mv: '74,3 Mio. €' },
+      { keys: ['paderborn'], id: '127', mv: '53,9 Mio. €' }
+    ];
+
+    const store = {
+      leagueCode: 'bl1',
+      leagueName: '1. Bundesliga',
+      seasonYear: 2026,
+      currentMd: 12,
+      anyMatchLiveNow: false,
+      tmSyncLabel: 'Quelle: Transfermarkt.de',
+      lastSyncTime: '–',
+      allApiMatches: [],
+      matches: [
+        { md: 1, day: 'Sa.', date: '29.08.2026', time: '15:30', kickoffISO: '2026-08-29T15:30:00+02:00', home: '1. FC Köln', away: 'TSG Hoffenheim', hG: 3, aG: 2, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 2, day: 'Fr.', date: '04.09.2026', time: '20:30', kickoffISO: '2026-09-04T20:30:00+02:00', home: 'VfB Stuttgart', away: '1. FC Köln', hG: 4, aG: 1, status: 'FINISHED', stadium: 'MHPArena' },
+        { md: 3, day: 'Sa.', date: '12.09.2026', time: '18:30', kickoffISO: '2026-09-12T18:30:00+02:00', home: '1. FC Köln', away: 'SV Werder Bremen', hG: 1, aG: 1, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 4, day: 'Sa.', date: '19.09.2026', time: '15:30', kickoffISO: '2026-09-19T15:30:00+02:00', home: 'Hamburger SV', away: '1. FC Köln', hG: 2, aG: 1, status: 'FINISHED', stadium: 'Volksparkstadion' },
+        { md: 5, day: 'So.', date: '11.10.2026', time: '15:30', kickoffISO: '2026-10-11T15:30:00+02:00', home: '1. FC Köln', away: 'Borussia Mönchengladbach', hG: 2, aG: 1, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 6, day: 'Fr.', date: '16.10.2026', time: '20:30', kickoffISO: '2026-10-16T20:30:00+02:00', home: 'Eintracht Frankfurt', away: '1. FC Köln', hG: 1, aG: 0, status: 'FINISHED', stadium: 'Deutsche Bank Park' },
+        { md: 7, day: 'Sa.', date: '24.10.2026', time: '15:30', kickoffISO: '2026-10-24T15:30:00+02:00', home: '1. FC Köln', away: 'FC Schalke 04', hG: 0, aG: 0, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 8, day: 'So.', date: '01.11.2026', time: '15:30', kickoffISO: '2026-11-01T15:30:00+01:00', home: '1. FC Union Berlin', away: '1. FC Köln', hG: 1, aG: 1, status: 'FINISHED', stadium: 'An der Alten Försterei' },
+        { md: 9, day: 'So.', date: '08.11.2026', time: '15:30', kickoffISO: '2026-11-08T15:30:00+01:00', home: '1. FC Köln', away: 'Bayer 04 Leverkusen', hG: 1, aG: 2, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 10, day: 'Fr.', date: '20.11.2026', time: '20:30', kickoffISO: '2026-11-20T20:30:00+01:00', home: 'FC Bayern München', away: '1. FC Köln', hG: 1, aG: 1, status: 'FINISHED', stadium: 'Allianz Arena' },
+        { md: 11, day: 'Sa.', date: '28.11.2026', time: '15:30', kickoffISO: '2026-11-28T15:30:00+01:00', home: '1. FC Köln', away: 'SV Elversberg', hG: 5, aG: 0, status: 'FINISHED', stadium: 'RheinEnergieSTADION' },
+        { md: 12, day: 'Sa.', date: '05.12.2026', time: '15:30', kickoffISO: '2026-12-05T15:30:00+01:00', home: 'FC Augsburg', away: '1. FC Köln', hG: 2, aG: 0, status: 'FINISHED', stadium: 'WWK Arena' },
+        { md: 13, day: 'Sa.', date: '12.12.2026', time: '15:30', kickoffISO: '2026-12-12T15:30:00+01:00', home: '1. FC Köln', away: 'RB Leipzig', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 14, day: 'Sa.', date: '19.12.2026', time: '15:30', kickoffISO: '2026-12-19T15:30:00+01:00', home: '1. FSV Mainz 05', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'MEWA ARENA' },
+        { md: 15, day: 'Sa.', date: '09.01.2027', time: '15:30', kickoffISO: '2027-01-09T15:30:00+01:00', home: '1. FC Köln', away: 'SC Freiburg', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 16, day: 'Di.', date: '12.01.2027', time: '20:30', kickoffISO: '2027-01-12T20:30:00+01:00', home: '1. FC Köln', away: 'Borussia Dortmund', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 17, day: 'Sa.', date: '16.01.2027', time: '15:30', kickoffISO: '2027-01-16T15:30:00+01:00', home: 'SC Paderborn 07', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Home Deluxe Arena' },
+        { md: 18, day: 'So.', date: '24.01.2027', time: '19:30', kickoffISO: '2027-01-24T19:30:00+01:00', home: 'TSG Hoffenheim', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'PreZero Arena' },
+        { md: 19, day: 'Sa.', date: '30.01.2027', time: '15:30', kickoffISO: '2027-01-30T15:30:00+01:00', home: '1. FC Köln', away: 'VfB Stuttgart', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 20, day: 'Sa.', date: '06.02.2027', time: '15:30', kickoffISO: '2027-02-06T15:30:00+01:00', home: 'SV Werder Bremen', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Weserstadion' },
+        { md: 21, day: 'Sa.', date: '13.02.2027', time: '15:30', kickoffISO: '2027-02-13T15:30:00+01:00', home: '1. FC Köln', away: 'Hamburger SV', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 22, day: 'Sa.', date: '20.02.2027', time: '15:30', kickoffISO: '2027-02-20T15:30:00+01:00', home: 'Borussia Mönchengladbach', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'BORUSSIA-PARK' },
+        { md: 23, day: 'Sa.', date: '27.02.2027', time: '15:30', kickoffISO: '2027-02-27T15:30:00+01:00', home: '1. FC Köln', away: 'Eintracht Frankfurt', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 24, day: 'Mi.', date: '03.03.2027', time: '20:30', kickoffISO: '2027-03-03T20:30:00+01:00', home: 'FC Schalke 04', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'VELTINS-Arena' },
+        { md: 25, day: 'Sa.', date: '06.03.2027', time: '15:30', kickoffISO: '2027-03-06T15:30:00+01:00', home: '1. FC Köln', away: '1. FC Union Berlin', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 26, day: 'Sa.', date: '13.03.2027', time: '15:30', kickoffISO: '2027-03-13T15:30:00+01:00', home: 'Bayer 04 Leverkusen', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'BayArena' },
+        { md: 27, day: 'Sa.', date: '20.03.2027', time: '15:30', kickoffISO: '2027-03-20T15:30:00+01:00', home: '1. FC Köln', away: 'FC Bayern München', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 28, day: 'Sa.', date: '03.04.2027', time: '15:30', kickoffISO: '2027-04-03T15:30:00+02:00', home: 'SV Elversberg', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'URSAPHARM-Arena' },
+        { md: 29, day: 'Sa.', date: '10.04.2027', time: '15:30', kickoffISO: '2027-04-10T15:30:00+02:00', home: '1. FC Köln', away: 'FC Augsburg', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 30, day: 'Sa.', date: '17.04.2027', time: '15:30', kickoffISO: '2027-04-17T15:30:00+02:00', home: 'RB Leipzig', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Red Bull Arena' },
+        { md: 31, day: 'Sa.', date: '24.04.2027', time: '15:30', kickoffISO: '2027-04-24T15:30:00+02:00', home: '1. FC Köln', away: '1. FSV Mainz 05', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' },
+        { md: 32, day: 'Sa.', date: '08.05.2027', time: '15:30', kickoffISO: '2027-05-08T15:30:00+02:00', home: 'SC Freiburg', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Europa-Park Stadion' },
+        { md: 33, day: 'Sa.', date: '15.05.2027', time: '15:30', kickoffISO: '2027-05-15T15:30:00+02:00', home: 'Borussia Dortmund', away: '1. FC Köln', hG: null, aG: null, status: 'UPCOMING', stadium: 'Signal Iduna Park' },
+        { md: 34, day: 'Sa.', date: '22.05.2027', time: '15:30', kickoffISO: '2027-05-22T15:30:00+02:00', home: '1. FC Köln', away: 'SC Paderborn 07', hG: null, aG: null, status: 'UPCOMING', stadium: 'RheinEnergieSTADION' }
+      ],
+      relegation: [
+        { leg: 'Relegation • Hinspiel', day: 'Do.', date: '27.05.2027', time: '20:30', home: '16. 1. Bundesliga', away: '3. 2. Bundesliga', hG: null, aG: null, status: 'UPCOMING' },
+        { leg: 'Relegation • Rückspiel', day: 'Mo.', date: '31.05.2027', time: '20:30', home: '3. 2. Bundesliga', away: '16. 1. Bundesliga', hG: null, aG: null, status: 'UPCOMING' }
+      ],
+      table: [
+        { pos: 1, team: 'Borussia Dortmund', sp: 12, s: 8, u: 3, n: 1, gf: 19, ga: 9, pts: 27, mv: '587,9 Mio. €' },
+        { pos: 2, team: 'FC Bayern München', sp: 12, s: 7, u: 5, n: 0, gf: 31, ga: 10, pts: 26, mv: '1,04 Mrd. €' },
+        { pos: 3, team: 'Bayer 04 Leverkusen', sp: 12, s: 8, u: 1, n: 3, gf: 29, ga: 19, pts: 25, mv: '520,5 Mio. €' },
+        { pos: 4, team: 'SC Freiburg', sp: 12, s: 7, u: 3, n: 2, gf: 24, ga: 13, pts: 24, mv: '285,6 Mio. €' },
+        { pos: 5, team: 'RB Leipzig', sp: 12, s: 7, u: 1, n: 4, gf: 35, ga: 19, pts: 22, mv: '515,0 Mio. €' },
+        { pos: 6, team: 'SV Werder Bremen', sp: 12, s: 5, u: 4, n: 3, gf: 25, ga: 20, pts: 19, mv: '126,4 Mio. €' },
+        { pos: 7, team: 'Eintracht Frankfurt', sp: 12, s: 5, u: 4, n: 3, gf: 20, ga: 23, pts: 19, mv: '336,0 Mio. €' },
+        { pos: 8, team: 'FC Augsburg', sp: 12, s: 5, u: 3, n: 4, gf: 29, ga: 21, pts: 18, mv: '166,3 Mio. €' },
+        { pos: 9, team: '1. FSV Mainz 05', sp: 12, s: 5, u: 1, n: 6, gf: 24, ga: 24, pts: 16, mv: '167,8 Mio. €' },
+        { pos: 10, team: 'SV Elversberg', sp: 12, s: 5, u: 1, n: 6, gf: 22, ga: 26, pts: 16, mv: '74,3 Mio. €' },
+        { pos: 11, team: 'Hamburger SV', sp: 12, s: 5, u: 1, n: 6, gf: 12, ga: 25, pts: 16, mv: '141,0 Mio. €' },
+        { pos: 12, team: 'VfB Stuttgart', sp: 12, s: 4, u: 2, n: 6, gf: 19, ga: 22, pts: 14, mv: '409,9 Mio. €' },
+        { pos: 13, team: '1. FC Köln', sp: 12, s: 3, u: 4, n: 5, gf: 16, ga: 17, pts: 13, mv: '154,1 Mio. €' },
+        { pos: 14, team: 'SC Paderborn 07', sp: 12, s: 3, u: 4, n: 5, gf: 16, ga: 17, pts: 13, mv: '53,9 Mio. €' },
+        { pos: 15, team: 'TSG Hoffenheim', sp: 12, s: 4, u: 1, n: 7, gf: 17, ga: 23, pts: 13, mv: '311,3 Mio. €' },
+        { pos: 16, team: 'FC Schalke 04', sp: 12, s: 1, u: 4, n: 7, gf: 6, ga: 20, pts: 7, mv: '74,5 Mio. €' },
+        { pos: 17, team: '1. FC Union Berlin', sp: 12, s: 1, u: 4, n: 7, gf: 10, ga: 30, pts: 7, mv: '117,3 Mio. €' },
+        { pos: 18, team: 'Borussia Mönchengladbach', sp: 12, s: 1, u: 2, n: 9, gf: 16, ga: 32, pts: 5, mv: '139,4 Mio. €' }
+      ],
+      pokal: {
+        statusText: 'Ausgeschieden im Achtelfinale',
+        rounds: [
+          { roundLabel: '1. Hauptrunde', day: 'Mo.', date: '24.08.2026', time: '18:00', home: 'FC Würzburger Kickers', away: '1. FC Köln', hG: 1, aG: 2, status: 'FINISHED', note: 'Sieg nach 90 Min. • Weiter' },
+          { roundLabel: '2. Hauptrunde', day: 'Di.', date: '27.10.2026', time: '20:45', home: '1. FC Köln', away: '1. FC Union Berlin', hG: 5, aG: 0, status: 'FINISHED', note: 'Heimsieg im RheinEnergieSTADION' },
+          { roundLabel: 'Achtelfinale', day: 'Di.', date: '01.12.2026', time: '18:00', home: 'Holstein Kiel', away: '1. FC Köln', hG: 5, aG: 2, status: 'FINISHED', note: 'Ausgeschieden im Achtelfinale' },
+          { roundLabel: 'Viertelfinale', day: 'Mi.', date: '03.02.2027', time: '20:45', home: 'Nicht qualifiziert', away: '—', hG: null, aG: null, status: 'OUT', note: 'Ohne 1. FC Köln' },
+          { roundLabel: 'Halbfinale', day: 'Di.', date: '20.04.2027', time: '20:45', home: 'Nicht qualifiziert', away: '—', hG: null, aG: null, status: 'OUT', note: 'Ohne 1. FC Köln' },
+          { roundLabel: 'Finale (Berlin)', day: 'Sa.', date: '22.05.2027', time: '20:00', home: 'Nicht qualifiziert', away: '—', hG: null, aG: null, status: 'OUT', note: 'Olympiastadion Berlin' }
+        ]
+      }
+    };
+
+    function findClubMeta(teamName) {
+      if (!teamName) return { id: null, mv: '–' };
+      const lower = teamName.toLowerCase();
+      return clubMarketData.find(item => item.keys.some(k => lower.includes(k))) || { id: null, mv: '–' };
     }
-    .card-header {
-      background: #F9FAFB;
-      border-bottom:
+
+    function isProMenFcTeam(name) {
+      if (!name) return false;
+      const n = name.toLowerCase();
+      if (!n.includes('köln') && !n.includes('koeln')) return false;
+      return !['frauen', 'women', 'u21', 'u19', 'u17', 'ii', 'amateure', 'viktoria', 'fortuna', 'jugend'].some(w => n.includes(w));
+    }
+
+    function loadPersistedStore() {
+      try {
+        const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (!s || typeof s !== 'object') return;
+        if (s.leagueCode) store.leagueCode = s.leagueCode;
+        if (s.leagueName) store.leagueName = s.leagueName;
+        if (s.seasonYear) store.seasonYear = s.seasonYear;
+        if (typeof s.currentMd === 'number' && s.currentMd >= 1) { store.currentMd = s.currentMd; selectedMd = s.currentMd; }
+        if (s.tmSyncLabel) store.tmSyncLabel = s.tmSyncLabel;
+        if (s.lastSyncTime) store.lastSyncTime = s.lastSyncTime;
+        if (Array.isArray(s.allApiMatches) && s.allApiMatches.length) store.allApiMatches = s.allApiMatches;
+        if (Array.isArray(s.matches) && s.matches.length >= 34) store.matches = s.matches;
+        if (Array.isArray(s.relegation) && s.relegation.length) store.relegation = s.relegation;
+        if (Array.isArray(s.table) && s.table.length >= 18) store.table = s.table;
+        if (s.pokal && Array.isArray(s.pokal.rounds)) store.pokal = s.pokal;
+      } catch (_) {}
+    }
+
+    function persistStore() {
+      try {
+        if (!window.localStorage) return;
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          leagueCode: store.leagueCode, leagueName: store.leagueName, seasonYear: store.seasonYear,
+          currentMd: store.currentMd, tmSyncLabel: store.tmSyncLabel, lastSyncTime: store.lastSyncTime,
+          allApiMatches: store.allApiMatches, matches: store.matches, relegation: store.relegation,
+          table: store.table, pokal: store.pokal
+        }));
+      } catch (_) {}
+    }
+
+    function getCurrentDfbSeasonYear() {
+      const now = new Date();
+      return now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+    }
+
+    function mustFcPlayRelegation() {
+      const inLegs = store.relegation.some(r => isProMenFcTeam(r.home) || isProMenFcTeam(r.away));
+      const fcRow = store.table.find(r => isProMenFcTeam(r.team));
+      const allDone = store.matches.length >= 34 && store.matches.every(m => m.status === 'FINISHED');
+      return inLegs || (allDone && fcRow && fcRow.pos === 16);
+    }
+
+    function isApiMatchLiveNow(m) {
+      if (!m || m.matchIsFinished || !m.matchDateTime) return false;
+      const diff = (new Date() - new Date(m.matchDateTime)) / 60000;
+      const hasScore = Array.isArray(m.matchResults) && m.matchResults.length > 0;
+      return (diff >= -2 && diff <= 135) || (hasScore && diff >= -15 && diff <= 180);
+    }
+
+    function getFeaturedMatch() {
+      const live = store.matches.find(m => m.status === 'LIVE');
+      if (live) return { match: live, modeLabel: 'LIVE • ' + live.md + '. Spieltag' };
+      const todayStr = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const todayMatch = store.matches.find(m => m.date === todayStr && m.status !== 'FINISHED');
+      if (todayMatch) return { match: todayMatch, modeLabel: 'Heute • ' + todayMatch.md + '. Spieltag' };
+      const finished = store.matches.filter(m => m.status === 'FINISHED');
+      const last = finished[finished.length - 1] || store.matches[0];
+      return { match: last, modeLabel: 'Letztes Spiel • ' + last.md + '. Spieltag' };
+    }
+
+    function formatEuroMarketValue(raw) {
+      if (!raw) return null;
+      if (typeof raw === 'string' && raw.includes('€')) return raw;
+      const n = Number(raw);
+      if (!isNaN(n) && n > 0) {
+        if (n >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' Mrd. €';
+        if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + ' Mio. €';
+        return Math.round(n / 1e3) + ' Tsd. €';
+      }
+      return null;
+    }
+
+    function getTableAtMd(md) {
+      if (md >= store.currentMd) return store.table;
+      if (Array.isArray(store.allApiMatches) && store.allApiMatches.length > 0) {
+        const map = {};
+        store.table.forEach(r => { map[r.team] = { team: r.team, fullName: r.fullName || r.team, sp: 0, s: 0, u: 0, n: 0, gf: 0, ga: 0, pts: 0, mv: r.mv }; });
+        const resolve = (t) => {
+          if (!t) return null;
+          const sN = t.shortName || '', fN = t.teamName || '';
+          if (map[sN]) return sN;
+          if (map[fN]) return fN;
+          return Object.keys(map).find(k => k.toLowerCase() === sN.toLowerCase() || k.toLowerCase() === fN.toLowerCase() || (map[k].fullName && map[k].fullName.toLowerCase() === fN.toLowerCase())) || null;
+        };
+        store.allApiMatches.forEach(m => {
+          const ord = m.group?.groupOrderID || 0;
+          if (ord < 1 || ord > md || (!m.matchIsFinished && !isApiMatchLiveNow(m))) return;
+          const res = (m.matchResults || []).find(r => r.resultTypeID === 2) || (m.matchResults || []).slice(-1)[0];
+          if (!res) return;
+          const k1 = resolve(m.team1), k2 = resolve(m.team2);
+          if (!k1 || !k2) return;
+          const g1 = Number(res.pointsTeam1), g2 = Number(res.pointsTeam2);
+          map[k1].sp++; map[k2].sp++; map[k1].gf += g1; map[k1].ga += g2; map[k2].gf += g2; map[k2].ga += g1;
+          if (g1 > g2) { map[k1].s++; map[k1].pts += 3; map[k2].n++; }
+          else if (g2 > g1) { map[k2].s++; map[k2].pts += 3; map[k1].n++; }
+          else { map[k1].u++; map[k1].pts += 1; map[k2].u++; map[k2].pts += 1; }
+        });
+        const comp = Object.values(map);
+        if (comp.some(r => r.sp > 0)) {
+          comp.sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.team.localeCompare(b.team));
+          return comp.map((r, i) => ({ ...r, pos: i + 1 }));
+        }
+      }
+      let fcS = 0, fcU = 0, fcN = 0, fcGf = 0, fcGa = 0, fcPts = 0;
+      for (let i = 0; i < md && i < store.matches.length; i++) {
+        const m = store.matches[i];
+        if (m.status !== 'FINISHED' && m.status !== 'LIVE') continue;
+        const isH = isProMenFcTeam(m.home);
+        const gf = isH ? m.hG : m.aG, ga = isH ? m.aG : m.hG;
+        fcGf += gf; fcGa += ga;
+        if (gf > ga) { fcS++; fcPts += 3; } else if (gf === ga) { fcU++; fcPts += 1; } else { fcN++; }
+      }
+      const ratio = md / Math.max(1, store.currentMd);
+      const rows = store.table.map(r => {
+        if (isProMenFcTeam(r.team) || isProMenFcTeam(r.fullName)) return { ...r, sp: md, s: fcS, u: fcU, n: fcN, gf: fcGf, ga: fcGa, pts: fcPts };
+        const pts = Math.max(0, Math.round(r.pts * ratio));
+        const s = Math.min(md, Math.floor(pts / 3)), u = Math.min(md - s, pts % 3), n = Math.max(0, md - s - u);
+        return { ...r, sp: md, s, u, n, gf: Math.round(r.gf * ratio), ga: Math.round(r.ga * ratio), pts };
+      });
+      rows.sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+      return rows.map((r, i) => ({ ...r, pos: i + 1 }));
+    }
+
+    function prevMatchday() { if (selectedMd > 1) { selectedMd--; render(); } }
+    function nextMatchday() { if (selectedMd < Math.max(1, store.currentMd)) { selectedMd++; render(); } }
+    function selectMatchday(v) { const n = Number(v); if (n >= 1 && n <= Math.max(1, store.currentMd)) { selectedMd = n; render(); } }
+
+    async function syncTransfermarktMarketValues() {
+      for (const base of ['https://transfermarkt-api.fly.dev/clubs', 'https://transfermarkt-api.onrender.com/clubs']) {
+        try {
+          const c = new AbortController(); const t = setTimeout(() => c.abort(), 3000);
+          const r = await fetch(`${base}/3/profile`, { signal: c.signal }); clearTimeout(t);
+          if (!r.ok) continue;
+          const p = await r.json();
+          const fcMv = formatEuroMarketValue(p?.marketValue || p?.squadMarketValue);
+          if (fcMv) { const row = store.table.find(x => isProMenFcTeam(x.team)); if (row) row.mv = fcMv; }
+          await Promise.allSettled(store.table.map(async row => {
+            const meta = findClubMeta(row.team);
+            if (!meta.id || meta.id === '3') return;
+            const ac = new AbortController(); const at = setTimeout(() => ac.abort(), 3000);
+            try {
+              const cr = await fetch(`${base}/${meta.id}/profile`, { signal: ac.signal }); clearTimeout(at);
+              if (cr.ok) { const cd = await cr.json(); const mv = formatEuroMarketValue(cd?.marketValue || cd?.squadMarketValue); if (mv) row.mv = mv; }
+            } catch (_) { clearTimeout(at); }
+          }));
+          store.tmSyncLabel = 'Live via Transfermarkt.de';
+          return;
+        } catch (_) {}
+      }
+      store.tmSyncLabel = 'Quelle: Transfermarkt.de';
+    }
+
+    function scheduleNextRefresh(live) {
+      if (pollTimerId) clearTimeout(pollTimerId);
+      pollTimerId = setTimeout(() => refreshAll(false), live ? LIVE_POLL_MS : IDLE_POLL_MS);
+    }
+
+    async function refreshAll(manual = false) {
+      if (isRefreshing) return;
+      isRefreshing = true;
+      const spin = document.getElementById('refreshSpin'), dot = document.getElementById('statusDot'), st = document.getElementById('statusText');
+      if (spin) spin.classList.add('spin');
+      if (st) st.textContent = 'Aktualisiere Spielstände, Tabelle & Marktwerte...';
+      const yr = getCurrentDfbSeasonYear(); store.seasonYear = yr;
+      const wd = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
+      let updated = false;
+
+      try {
+        const [b1M, b1T, b2M, b2T, dfbR] = await Promise.allSettled([
+          fetch(`https://api.openligadb.de/getmatchdata/bl1/${yr}`),
+          fetch(`https://api.openligadb.de/getbltable/bl1/${yr}`),
+          fetch(`https://api.openligadb.de/getmatchdata/bl2/${yr}`),
+          fetch(`https://api.openligadb.de/getbltable/bl2/${yr}`),
+          fetch(`https://api.openligadb.de/getmatchdata/dfb/${yr}`)
+        ]);
+        let code = store.leagueCode, allM = null, tblJson = null;
+        if (b1M.status === 'fulfilled' && b1M.value.ok) {
+          const d1 = await b1M.value.json();
+          if (Array.isArray(d1) && d1.some(m => isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName))) {
+            code = 'bl1'; allM = d1;
+            if (b1T.status === 'fulfilled' && b1T.value.ok) tblJson = await b1T.value.json();
+          }
+        }
+        if (!allM && b2M.status === 'fulfilled' && b2M.value.ok) {
+          const d2 = await b2M.value.json();
+          if (Array.isArray(d2) && d2.some(m => isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName))) {
+            code = 'bl2'; allM = d2;
+            if (b2T.status === 'fulfilled' && b2T.value.ok) tblJson = await b2T.value.json();
+          }
+        }
+        let liveCnt = 0;
+        if (Array.isArray(allM) && allM.length) {
+          updated = true; store.leagueCode = code; store.leagueName = code === 'bl1' ? '1. Bundesliga' : '2. Bundesliga'; store.allApiMatches = allM;
+          liveCnt = allM.filter(isApiMatchLiveNow).length;
+          const reg = [], rel = [];
+          allM.filter(m => isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName)).forEach(am => {
+            const gN = (am.group?.groupName || '').toLowerCase(), md = am.group?.groupOrderID || 0;
+            const dt = new Date(am.matchDateTime);
+            const er = (am.matchResults || []).find(r => r.resultTypeID === 2) || (am.matchResults || []).slice(-1)[0];
+            const lv = isApiMatchLiveNow(am);
+            const p = {
+              md, day: wd[dt.getDay()], date: dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+              time: dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), kickoffISO: am.matchDateTime,
+              home: am.team1?.shortName || am.team1?.teamName || 'Heim', away: am.team2?.shortName || am.team2?.teamName || 'Gast',
+              hG: er ? er.pointsTeam1 : null, aG: er ? er.pointsTeam2 : null,
+              status: am.matchIsFinished ? 'FINISHED' : (lv ? 'LIVE' : 'UPCOMING'),
+              stadium: am.location?.locationStadium || store.leagueName
+            };
+            if (gN.includes('relegation') || md > 34) rel.push(p); else if (md >= 1 && md <= 34) reg.push(p);
+          });
+          if (reg.length) {
+            const prevMax = store.currentMd;
+            reg.sort((a, b) => a.md - b.md).forEach(it => { const i = store.matches.findIndex(x => x.md === it.md); if (i >= 0) store.matches[i] = it; else store.matches.push(it); });
+            const done = store.matches.filter(m => m.status === 'FINISHED' || m.status === 'LIVE');
+            if (done.length) { const latest = done[done.length - 1].md; store.currentMd = latest; if (selectedMd >= prevMax || store.lastSyncTime === '–') selectedMd = latest; }
+          }
+          if (rel.length) {
+            rel.sort((a, b) => new Date(a.kickoffISO) - new Date(b.kickoffISO));
+            store.relegation = rel.map((r, i) => ({ leg: i === 0 ? 'Relegation • Hinspiel' : 'Relegation • Rückspiel', day: r.day, date: r.date, time: r.time, home: r.home, away: r.away, hG: r.hG, aG: r.aG, status: r.status }));
+          }
+        }
+        if (Array.isArray(tblJson) && tblJson.length >= 18) {
+          updated = true; const prevMax = store.currentMd;
+          store.table = tblJson.map((r, i) => {
+            const fn = r.teamName || r.shortName || 'Verein', dn = r.shortName || r.teamName || 'Verein';
+            const ex = store.table.find(t => t.team.toLowerCase() === dn.toLowerCase() || t.team.toLowerCase() === fn.toLowerCase());
+            return { pos: i + 1, team: dn, fullName: fn, sp: r.matches, s: r.won, u: r.draw, n: r.lost, gf: r.goals, ga: r.opponentGoals, pts: r.points, mv: ex ? ex.mv : findClubMeta(fn).mv };
+          });
+          const maxSp = Math.max(...store.table.map(r => r.sp || 0), store.currentMd);
+          if (maxSp >= 1 && maxSp <= 34) { store.currentMd = maxSp; if (selectedMd >= prevMax || store.lastSyncTime === '–') selectedMd = maxSp; }
+        }
+        if (dfbR.status === 'fulfilled' && dfbR.value.ok) {
+          const dm = await dfbR.value.json();
+          if (Array.isArray(dm) && dm.length) {
+            updated = true; if (dm.some(isApiMatchLiveNow)) liveCnt++;
+            dm.filter(m => isProMenFcTeam(m.team1?.teamName) || isProMenFcTeam(m.team2?.teamName)).forEach(pm => {
+              const rn = (pm.group?.groupName || '').toLowerCase();
+              const tgt = store.pokal.rounds.find(r => rn.includes(r.roundLabel.toLowerCase().split(' ')[0]));
+              if (tgt) {
+                const dt = new Date(pm.matchDateTime);
+                const er = (pm.matchResults || []).find(r => r.resultTypeID === 2) || (pm.matchResults || []).slice(-1)[0];
+                tgt.day = wd[dt.getDay()]; tgt.date = dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                tgt.time = dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+                tgt.home = pm.team1?.shortName || pm.team1?.teamName || tgt.home; tgt.away = pm.team2?.shortName || pm.team2?.teamName || tgt.away;
+                tgt.hG = er ? er.pointsTeam1 : tgt.hG; tgt.aG = er ? er.pointsTeam2 : tgt.aG;
+                tgt.status = pm.matchIsFinished ? 'FINISHED' : (isApiMatchLiveNow(pm) ? 'LIVE' : 'UPCOMING');
+              }
+            });
+          }
+        }
+        if (manual || store.lastSyncTime === '–') await syncTransfermarktMarketValues();
+        store.anyMatchLiveNow = liveCnt > 0 || store.matches.some(m => m.status === 'LIVE');
+        const nowStr = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (updated) { store.lastSyncTime = nowStr; persistStore(); }
+        if (dot) dot.className = store.anyMatchLiveNow ? 'dot live' : 'dot';
+        if (st) st.textContent = store.anyMatchLiveNow ? `LIVE-Echtzeit (14s-Takt) • ${nowStr}` : `Profi-Herren • ${store.leagueName} (${nowStr.slice(0, 5)} Uhr)`;
+        const subEl = document.getElementById('headerSub');
+        const badgeEl = document.getElementById('activeLeagueBadge');
+        if (subEl) subEl.textContent = `1. Herren • ${store.leagueName} ${yr}/${String((yr + 1) % 100).padStart(2, '0')}`;
+        if (badgeEl) badgeEl.textContent = store.leagueName;
+      } catch (_) {
+        const nowStr = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        if (st) st.textContent = `Stand nach 12. Sp. • ${store.leagueName} (${nowStr} Uhr)`;
+      } finally {
+        isRefreshing = false;
+        setTimeout(() => { if (spin) spin.classList.remove('spin'); }, 300);
+        scheduleNextRefresh(store.anyMatchLiveNow);
+        render();
+      }
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      const el = document.getElementById('nav-' + tab);
+      if (el) el.classList.add('active');
+      render();
+    }
+
+    function showTableForMd(md) {
+      const maxMd = Math.max(1, store.currentMd);
+      selectedMd = Math.max(1, Math.min(Number(md) || maxMd, maxMd));
+      setTab('tabelle');
+    }
+
+    function renderRelegationCard(compact = false) {
+      const fcRel = mustFcPlayRelegation(), l1 = store.relegation[0], l2 = store.relegation[1];
+      if (compact) {
+        return `<section class="card"><div class="card-header ${fcRel ? 'red' : 'amber'}"><span>Relegation • ${store.leagueName}</span><span class="badge ${fcRel ? 'badge-light' : 'badge-amber'}">${fcRel ? '🚨 1. FC Köln betroffen' : 'Nach dem 34. Spieltag'}</span></div><div class="card-body"><div class="score-row ${fcRel ? 'fc-highlight' : ''}"><div class="team-name team-home ${isProMenFcTeam(l1.home) ? 'fc-red' : ''}">${l1.home}</div><div class="center-pill light-pill">${l1.day} ${l1.date.slice(0,5)}<br>${l1.time} Uhr</div><div class="team-name team-away ${isProMenFcTeam(l1.away) ? 'fc-red' : ''}">${l1.away}</div></div><div class="card-meta"><span>Rückspiel: ${l2.day}, ${l2.date} • ${l2.time} Uhr</span><button class="card-link" onclick="setTab('spieltage')">Spieltage →</button></div></div></section>`;
+      }
+      return `<div class="relegation-box ${fcRel ? 'urgent' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;font-weight:900;color:${fcRel ? '#B91C1C' : '#92400E'};">${fcRel ? '🚨 Relegationsspiele mit 1. FC Köln' : 'Relegationsspiele (' + store.leagueName + ')'}</span><span class="badge ${fcRel ? 'badge-red' : 'badge-amber'}">${fcRel ? 'Relegation' : '16. 1. BL vs. 3. 2. BL'}</span></div>${store.relegation.map(r => `<div style="background:#FFF;border:1px solid ${fcRel ? '#FECACA' : '#FDE68A'};border-radius:10px;padding:9px 10px;"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#6B7280;margin-bottom:6px;"><span>${r.leg}</span><span>${r.day}, ${r.date} • ${r.time} Uhr</span></div><div class="score-row" style="min-height:46px;padding:7px 8px;"><div class="team-name team-home ${isProMenFcTeam(r.home) ? 'fc-red' : ''}">${r.home}</div><div class="center-pill ${r.hG !== null ? '' : 'light-pill'}" style="min-width:82px;font-size:${r.hG !== null ? '14px' : '10px'};">${r.hG !== null ? `${r.hG} : ${r.aG}` : `${r.day} ${r.date.slice(0,5)}<br>${r.time}`}</div><div class="team-name team-away ${isProMenFcTeam(r.away) ? 'fc-red' : ''}">${r.away}</div></div></div>`).join('')}</div>`;
+    }
+
+    function renderAktuell() {
+      const feat = getFeaturedMatch(), m = feat.match, isLive = m.status === 'LIVE', isFin = m.status === 'FINISHED';
+      const fcRow = store.table.find(r => isProMenFcTeam(r.team) || isProMenFcTeam(r.fullName)) || store.table[12];
+      const next = store.matches.find(x => x.status === 'UPCOMING');
+      const pokal = [...store.pokal.rounds].reverse().find(r => r.status === 'FINISHED' || r.status === 'LIVE') || store.pokal.rounds[0];
+      return `
+        <section class="card"><div class="card-header red"><span>${feat.modeLabel}</span><span class="badge ${isLive ? 'badge-live' : 'badge-light'}">${isLive ? 'LIVE' : (isFin ? 'Abpfiff' : 'Heute')}</span></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(m.home) ? 'fc-red' : ''}">${m.home}</div><div class="center-pill ${isFin || isLive ? '' : 'light-pill'}">${isFin || isLive ? `${m.hG} : ${m.aG}` : `${m.day} ${m.date.slice(0,5)}<br>${m.time} Uhr`}</div><div class="team-name team-away ${isProMenFcTeam(m.away) ? 'fc-red' : ''}">${m.away}</div></div><div class="card-meta"><span>${m.day}, ${m.date} • ${m.time} Uhr • ${m.stadium}</span><button class="card-link" onclick="setTab('ticker')">Ticker →</button></div></div></section>
+        <section class="card"><div class="card-header"><span>Tabellenposition • ${store.leagueName}</span><span class="badge badge-gray">Nach ${fcRow.sp}. Spieltag</span></div><div class="card-body"><div class="score-row fc-highlight"><div class="team-name team-home fc-red">1. FC Köln</div><div class="center-pill red-pill">${fcRow.pos}. Platz</div><div class="team-name team-away">${fcRow.pts} Punkte</div></div><div class="card-meta"><span>${fcRow.s}S ${fcRow.u}U ${fcRow.n}N • Tore ${fcRow.gf}:${fcRow.ga} • <a href="${TM_FC_URL}" target="_blank" rel="noopener noreferrer" style="color:#ED1C24;font-weight:700;text-decoration:none;">Kaderwert ${fcRow.mv} ↗</a></span><button class="card-link" onclick="setTab('tabelle')">Tabelle →</button></div></div></section>
+        ${next ? `<section class="card"><div class="card-header"><span>Nächstes Spiel • ${next.md}. Spieltag</span><span class="badge badge-gray">${store.leagueName}</span></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(next.home) ? 'fc-red' : ''}">${next.home}</div><div class="center-pill light-pill">${next.day} ${next.date.slice(0,5)}<br>${next.time} Uhr</div><div class="team-name team-away ${isProMenFcTeam(next.away) ? 'fc-red' : ''}">${next.away}</div></div><div class="card-meta"><span>${next.day}, ${next.date} • ${next.time} Uhr • ${next.stadium}</span><button class="card-link" onclick="setTab('spieltage')">Spieltage →</button></div></div></section>` : ''}
+        <section class="card"><div class="card-header"><span>Letztes DFB-Pokal-Spiel • ${pokal.roundLabel}</span><span class="badge badge-gray">${pokal.status === 'LIVE' ? 'LIVE' : 'Abpfiff'}</span></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(pokal.home) ? 'fc-red' : ''}">${pokal.home}</div><div class="center-pill">${pokal.hG} : ${pokal.aG}</div><div class="team-name team-away ${isProMenFcTeam(pokal.away) ? 'fc-red' : ''}">${pokal.away}</div></div><div class="card-meta"><span>${pokal.day}, ${pokal.date} • ${pokal.note}</span><button class="card-link" onclick="setTab('pokal')">DFB-Pokal →</button></div></div></section>
+        ${renderRelegationCard(true)}`;
+    }
+
+    function renderSpieltage() {
+      const list = store.matches.filter(m => scheduleFilter === 'gespielt' ? m.status === 'FINISHED' : (scheduleFilter === 'kommend' ? m.status !== 'FINISHED' : true));
+      const fcRel = mustFcPlayRelegation();
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="font-size:15px;font-weight:900;">${store.leagueName} • Alle 34 Spieltage</h2><span style="font-size:11px;color:#6B7280;font-weight:700;">1. Herren</span></div>
+        <div class="filter-bar"><button class="filter-btn ${scheduleFilter==='alle'?'active':''}" onclick="scheduleFilter='alle';render()">Alle (34)</button><button class="filter-btn ${scheduleFilter==='gespielt'?'active':''}" onclick="scheduleFilter='gespielt';render()">Gespielt (${store.currentMd})</button><button class="filter-btn ${scheduleFilter==='kommend'?'active':''}" onclick="scheduleFilter='kommend';render()">Kommend (${Math.max(0, 34 - store.currentMd)})</button></div>
+        ${fcRel ? renderRelegationCard(false) : ''}
+        ${list.map(m => `<div class="card" style="cursor:pointer;" onclick="showTableForMd(${Math.min(m.md, store.currentMd)})"><div class="card-header ${m.status === 'LIVE' ? 'red' : ''}"><span>${m.md}. Spieltag • ${m.day}, ${m.date} • ${m.time} Uhr</span><span class="card-link" style="color:${m.status === 'LIVE' ? '#FFF' : '#ED1C24'};">Tabelle →</span></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(m.home) ? 'fc-red' : ''}">${m.home}</div><div class="center-pill ${m.status === 'FINISHED' || m.status === 'LIVE' ? '' : 'light-pill'}">${m.status === 'FINISHED' || m.status === 'LIVE' ? `${m.hG} : ${m.aG}` : `${m.day} ${m.date.slice(0,5)}<br>${m.time} Uhr`}</div><div class="team-name team-away ${isProMenFcTeam(m.away) ? 'fc-red' : ''}">${m.away}</div></div></div></div>`).join('')}
+        ${!fcRel ? renderRelegationCard(false) : ''}`;
+    }
+
+    function renderTabelle() {
+      const maxMd = Math.max(1, store.currentMd);
+      if (selectedMd > maxMd) selectedMd = maxMd;
+      if (selectedMd < 1) selectedMd = 1;
+      const rows = getTableAtMd(selectedMd);
+      return `
+        <div class="card"><div class="card-body" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;"><button type="button" class="filter-btn" style="max-width:44px;font-size:14px;" onclick="prevMatchday()" ${selectedMd <= 1 ? 'disabled' : ''}>◀</button><div style="text-align:center;"><div style="font-size:10px;font-weight:800;color:#6B7280;text-transform:uppercase;">${store.leagueName} • 1. Herren (${selectedMd} / ${maxMd})</div><select onchange="selectMatchday(this.value)" style="font-size:14px;font-weight:900;border:none;background:transparent;color:#111827;margin-top:2px;cursor:pointer;">${Array.from({ length: maxMd }, (_, i) => i + 1).map(md => `<option value="${md}" ${md === selectedMd ? 'selected' : ''}>Tabelle nach dem ${md}. Spieltag</option>`).join('')}</select></div><button type="button" class="filter-btn" style="max-width:44px;font-size:14px;" onclick="nextMatchday()" ${selectedMd >= maxMd ? 'disabled' : ''}>▶</button></div></div>
+        <div class="card"><table><thead><tr><th style="width:28px;">#</th><th class="left">Verein (1. Herren)</th><th>Sp</th><th>Tore</th><th>Pkt</th><th class="right" style="padding-right:10px;"><a href="${TM_LEAGUE_URL}" target="_blank" rel="noopener noreferrer" class="mv-header-link">Marktwert ↗</a></th></tr></thead><tbody>${rows.map(r => { const fc = isProMenFcTeam(r.team) || isProMenFcTeam(r.fullName); return `<tr class="${fc ? 'fc-row' : ''}"><td>${r.pos}</td><td class="left" style="max-width:126px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.team}</td><td>${r.sp}</td><td>${r.gf}:${r.ga}</td><td style="font-weight:900;">${r.pts}</td><td class="right" style="padding-right:10px;font-weight:700;white-space:nowrap;"><a href="${fc ? TM_FC_URL : TM_LEAGUE_URL}" target="_blank" rel="noopener noreferrer" class="mv-cell-link">${r.mv}</a></td></tr>`; }).join('')}</tbody></table></div>
+        <div style="background:#FFF;border:1px solid #E5E7EB;border-radius:12px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#4B5563;"><span>📊 <strong>${store.tmSyncLabel}</strong></span><a href="${TM_LEAGUE_URL}" target="_blank" rel="noopener noreferrer" style="color:#ED1C24;font-weight:800;text-decoration:none;">Bundesliga-Marktwerte (TM.de) ↗</a></div>`;
+    }
+
+    function renderPokal() {
+      const sLbl = `${store.seasonYear}/${String((store.seasonYear + 1) % 100).padStart(2, '0')}`;
+      return `
+        <section class="card"><div class="card-header red"><span>DFB-Pokal ${sLbl} • 1. Herren</span><span class="badge badge-light">${store.pokal.statusText}</span></div><div class="card-body"><a href="https://geissblog.koeln/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;background:#111827;color:#FFF;text-decoration:none;padding:10px;border-radius:10px;font-size:12px;font-weight:800;">📢 Zum DFB-Pokal-Liveticker (GEISSBLOG.KOELN) ↗</a></div></section>
+        ${store.pokal.rounds.map(r => `<section class="card" style="opacity:${r.status === 'OUT' ? '0.62' : '1'};"><div class="card-header"><span>${r.roundLabel} • ${r.day}, ${r.date} • ${r.time} Uhr</span><span class="badge badge-gray">${r.status === 'FINISHED' ? 'Beendet' : (r.status === 'LIVE' ? 'LIVE' : 'Ohne FC')}</span></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(r.home) ? 'fc-red' : ''}">${r.home}</div><div class="center-pill ${r.hG !== null ? '' : 'light-pill'}">${r.hG !== null ? `${r.hG} : ${r.aG}` : '— : —'}</div><div class="team-name team-away ${isProMenFcTeam(r.away) ? 'fc-red' : ''}">${r.away}</div></div><div class="card-meta"><span>${r.note}</span>${r.status !== 'OUT' ? `<a href="https://www.kicker.de/dfb-pokal/spieltag" target="_blank" rel="noopener noreferrer" class="card-link" style="text-decoration:none;">Spielbericht ↗</a>` : ''}</div></div></section>`).join('')}`;
+    }
+
+    function renderTicker() {
+      return `<section class="card"><div class="card-header red"><span>Liveticker • 1. FC Köln Profi-Herren</span><span class="badge badge-light">Liga & DFB-Pokal</span></div><div class="card-body" style="display:flex;flex-direction:column;gap:10px;"><p style="font-size:12px;color:#4B5563;line-height:1.45;">Direkteinstieg zu den Live-Tickern der großen 1. FC Köln Fanseiten und Sportportale:</p><div class="ticker-links"><a class="ticker-link" style="background:#111827;" href="https://geissblog.koeln/" target="_blank" rel="noopener noreferrer"><div style="font-size:10px;color:#F87171;">FANSEITE #1</div><div style="margin-top:2px;">GEISSBLOG.KOELN ↗</div></a><a class="ticker-link" style="background:#ED1C24;" href="https://www.come-on-fc.com/" target="_blank" rel="noopener noreferrer"><div style="font-size:10px;color:#FEE2E2;">FANSEITE #2</div><div style="margin-top:2px;">COME-ON-FC.COM ↗</div></a><a class="ticker-link" style="background:#1F2937;" href="https://www.kicker.de/1-fc-koeln/spielplan" target="_blank" rel="noopener noreferrer"><div style="font-size:10px;color:#9CA3AF;">BUNDESLIGA & POKAL</div><div style="margin-top:2px;">KICKER LIVE ↗</div></a><a class="ticker-link" style="background:#991B1B;" href="https://www.sportschau.de/fussball/bundesliga" target="_blank" rel="noopener noreferrer"><div style="font-size:10px;color:#FECACA;">KONFERENZ & RADIO</div><div style="margin-top:2px;">SPORTSCHAU LIVE ↗</div></a><a class="ticker-link" style="background:#0F172A;grid-column:span 2;" href="${TM_LEAGUE_URL}" target="_blank" rel="noopener noreferrer"><div style="font-size:10px;color:#38BDF8;">KADER & MARKTWERTE</div><div style="margin-top:2px;">TRANSFERMARKT.DE – BUNDESLIGA MARKTWERTE ↗</div></a></div></div></section>`;
+    }
+
+    function render() {
+      const main = document.getElementById('appMain');
+      if (!main) return;
+      if (currentTab === 'aktuell') main.innerHTML = renderAktuell();
+      else if (currentTab === 'spieltage') main.innerHTML = renderSpieltage();
+      else if (currentTab === 'tabelle') main.innerHTML = renderTabelle();
+      else if (currentTab === 'pokal') main.innerHTML = renderPokal();
+      else if (currentTab === 'ticker') main.innerHTML = renderTicker();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPersistedStore();
+      render();
+      refreshAll(false);
+    });
+  </script>
+</body>
+</html>
