@@ -26,11 +26,30 @@
     .league-pill { background: #27272A; color: #F4F4F5; border: 1px solid #3F3F46; border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 800; white-space: nowrap; }
     main { padding: 12px 14px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
     .card { background: #FFF; border: 1px solid #E5E7EB; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .card-header { background: #F9FAFB; border-bottom: 1px solid #E5E7EB; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; color: #374151; }
+    .card-header { background: #F9FAFB; border-bottom: 1px solid #E5E7EB; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 800; color: #374151; }
     .card-header.red { background: linear-gradient(90deg, #ED1C24 0%, #B91C1C 100%); color: #FFF; border-bottom: none; }
     .card-header.amber { background: #FEF3C7; color: #92400E; border-bottom-color: #FDE68A; }
     .card-body { padding: 12px 14px; }
     .card-link { color: #ED1C24; font-size: 11px; font-weight: 800; background: none; border: none; cursor: pointer; }
+    .btn-all-games {
+      background: #FEF2F2;
+      color: #ED1C24;
+      border: 1px solid #FECACA;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-all-games:hover { background: #FEE2E2; }
+    .btn-all-games.on-red {
+      background: rgba(255,255,255,0.2);
+      color: #FFF;
+      border-color: rgba(255,255,255,0.45);
+    }
+    .btn-all-games.on-red:hover { background: rgba(255,255,255,0.3); }
     .badge { padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
     .badge-light { background: rgba(255,255,255,0.22); color: #FFF; }
     .badge-live { background: #FBBF24; color: #111827; }
@@ -61,9 +80,64 @@
     td { padding: 8px 4px; border-bottom: 1px solid #F3F4F6; text-align: center; font-variant-numeric: tabular-nums; }
     tr.fc-row { background: #FEF2F2; color: #ED1C24; font-weight: 900; }
     .mv-header-link { color: #ED1C24; text-decoration: none; font-weight: 800; display: inline-flex; align-items: center; gap: 2px; }
+    .mv-header-link:hover { text-decoration: underline; }
     .mv-cell-link { color: inherit; text-decoration: none; border-bottom: 1px dotted #9CA3AF; }
+    .mv-cell-link:hover { color: #ED1C24; border-bottom-color: #ED1C24; }
     .ticker-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .ticker-link { display: block; text-decoration: none; padding: 11px; border-radius: 12px; color: #FFF; font-size: 12px; font-weight: 800; }
+    .all-md-banner {
+      background: #18181B;
+      color: #FFF;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .all-md-sub { font-size: 10px; color: #A1A1AA; font-weight: 700; margin-top: 2px; }
+    .md-game-list { display: flex; flex-direction: column; gap: 8px; }
+    .md-game-item {
+      background: #FFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .md-game-item.fc-game {
+      background: #FEF2F2;
+      border-color: #FCA5A5;
+    }
+    .md-game-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #6B7280;
+    }
+    .md-game-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .md-score-pill {
+      min-width: 74px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #111827;
+      color: #FFF;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .md-score-pill.live-pill { background: #D97706; color: #FFF; }
+    .md-score-pill.sched-pill { background: #F9FAFB; color: #111827; border: 1px solid #D1D5DB; font-size: 10px; line-height: 1.2; }
     .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #FFF; border-top: 1px solid #E5E7EB; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 30; box-shadow: 0 -2px 10px rgba(0,0,0,0.06); }
     .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; border-radius: 10px; color: #6B7280; font-size: 10px; font-weight: 700; cursor: pointer; }
     .nav-item.active { color: #ED1C24; background: #FEF2F2; font-weight: 900; }
@@ -123,7 +197,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'fc_koeln_matchcenter_state_2026_v4';
+    const STORAGE_KEY = 'fc_koeln_matchcenter_state_2026_v6';
     const LIVE_POLL_MS = 14000;
     const IDLE_POLL_MS = 120000;
     const TM_LEAGUE_URL = 'https://www.transfermarkt.de/bundesliga/startseite/wettbewerb/L1';
@@ -131,6 +205,8 @@
 
     let currentTab = 'aktuell';
     let selectedMd = 12;
+    let allGamesMd = 13;
+    let returnTabFromAllGames = 'aktuell';
     let scheduleFilter = 'alle';
     let isRefreshing = false;
     let pollTimerId = null;
@@ -302,6 +378,56 @@
       return (diff >= -2 && diff <= 135) || (hasScore && diff >= -15 && diff <= 180);
     }
 
+    function getActiveMatchdayNumber() {
+      const liveApi = (store.allApiMatches || []).find(isApiMatchLiveNow);
+      if (liveApi && liveApi.group?.groupOrderID) return liveApi.group.groupOrderID;
+      const upcoming = store.matches.find(m => m.status !== 'FINISHED');
+      if (upcoming) return upcoming.md;
+      return Math.min(34, store.currentMd || 12);
+    }
+
+    function getAllMatchesForMd(md) {
+      const wd = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
+      const fromApi = (store.allApiMatches || [])
+        .filter(m => (m.group?.groupOrderID || 0) === Number(md))
+        .map(am => {
+          const dt = new Date(am.matchDateTime);
+          const er = (am.matchResults || []).find(r => r.resultTypeID === 2) || (am.matchResults || []).slice(-1)[0];
+          const lv = isApiMatchLiveNow(am);
+          const home = am.team1?.shortName || am.team1?.teamName || 'Heim';
+          const away = am.team2?.shortName || am.team2?.teamName || 'Gast';
+          return {
+            kickoffISO: am.matchDateTime,
+            day: wd[dt.getDay()],
+            date: dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+            time: dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+            home,
+            away,
+            hG: er ? Number(er.pointsTeam1) : null,
+            aG: er ? Number(er.pointsTeam2) : null,
+            status: am.matchIsFinished ? 'FINISHED' : (lv ? 'LIVE' : 'UPCOMING'),
+            isFc: isProMenFcTeam(home) || isProMenFcTeam(away)
+          };
+        })
+        .sort((a, b) => new Date(a.kickoffISO) - new Date(b.kickoffISO));
+
+      if (fromApi.length > 0) return fromApi;
+
+      const fcM = store.matches.find(x => x.md === Number(md));
+      return fcM ? [{
+        kickoffISO: fcM.kickoffISO,
+        day: fcM.day,
+        date: fcM.date,
+        time: fcM.time,
+        home: fcM.home,
+        away: fcM.away,
+        hG: fcM.hG,
+        aG: fcM.aG,
+        status: fcM.status,
+        isFc: true
+      }] : [];
+    }
+
     function getFeaturedMatch() {
       const live = store.matches.find(m => m.status === 'LIVE');
       if (live) return { match: live, modeLabel: 'LIVE • ' + live.md + '. Spieltag' };
@@ -326,7 +452,10 @@
     }
 
     function getTableAtMd(md) {
-      if (md >= store.currentMd) return store.table;
+      const activeMd = getActiveMatchdayNumber();
+      const hasLive = (store.allApiMatches || []).some(isApiMatchLiveNow);
+      if (md >= store.currentMd && !(md === activeMd && hasLive)) return store.table;
+
       if (Array.isArray(store.allApiMatches) && store.allApiMatches.length > 0) {
         const map = {};
         store.table.forEach(r => { map[r.team] = { team: r.team, fullName: r.fullName || r.team, sp: 0, s: 0, u: 0, n: 0, gf: 0, ga: 0, pts: 0, mv: r.mv }; });
@@ -379,6 +508,22 @@
     function prevMatchday() { if (selectedMd > 1) { selectedMd--; render(); } }
     function nextMatchday() { if (selectedMd < Math.max(1, store.currentMd)) { selectedMd++; render(); } }
     function selectMatchday(v) { const n = Number(v); if (n >= 1 && n <= Math.max(1, store.currentMd)) { selectedMd = n; render(); } }
+
+    function openAllGamesForMd(md) {
+      allGamesMd = Math.max(1, Math.min(34, Number(md) || getActiveMatchdayNumber()));
+      returnTabFromAllGames = currentTab;
+      currentTab = 'alleSpiele';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeAllGamesView() {
+      currentTab = returnTabFromAllGames || 'aktuell';
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      const el = document.getElementById('nav-' + currentTab);
+      if (el) el.classList.add('active');
+      render();
+    }
 
     async function syncTransfermarktMarketValues() {
       for (const base of ['https://transfermarkt-api.fly.dev/clubs', 'https://transfermarkt-api.onrender.com/clubs']) {
@@ -546,15 +691,89 @@
       return `<div class="relegation-box ${fcRel ? 'urgent' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;font-weight:900;color:${fcRel ? '#B91C1C' : '#92400E'};">${fcRel ? '🚨 Relegationsspiele mit 1. FC Köln' : 'Relegationsspiele (' + store.leagueName + ')'}</span><span class="badge ${fcRel ? 'badge-red' : 'badge-amber'}">${fcRel ? 'Relegation' : '16. 1. BL vs. 3. 2. BL'}</span></div>${store.relegation.map(r => `<div style="background:#FFF;border:1px solid ${fcRel ? '#FECACA' : '#FDE68A'};border-radius:10px;padding:9px 10px;"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#6B7280;margin-bottom:6px;"><span>${r.leg}</span><span>${r.day}, ${r.date} • ${r.time} Uhr</span></div><div class="score-row" style="min-height:46px;padding:7px 8px;"><div class="team-name team-home ${isProMenFcTeam(r.home) ? 'fc-red' : ''}">${r.home}</div><div class="center-pill ${r.hG !== null ? '' : 'light-pill'}" style="min-width:82px;font-size:${r.hG !== null ? '14px' : '10px'};">${r.hG !== null ? `${r.hG} : ${r.aG}` : `${r.day} ${r.date.slice(0,5)}<br>${r.time}`}</div><div class="team-name team-away ${isProMenFcTeam(r.away) ? 'fc-red' : ''}">${r.away}</div></div></div>`).join('')}</div>`;
     }
 
+    function renderAlleSpiele() {
+      const md = allGamesMd;
+      const games = getAllMatchesForMd(md);
+      const liveInMd = games.some(g => g.status === 'LIVE');
+      const standRows = getTableAtMd(md);
+
+      return `
+        <div class="all-md-banner">
+          <div>
+            <div style="font-size:14px;font-weight:900;">Alle Spiele • ${md}. Spieltag</div>
+            <div class="all-md-sub">${store.leagueName} • ${liveInMd ? 'LIVE-Echtzeit (14s-Takt)' : 'Live-Quelle: OpenLigaDB'}</div>
+          </div>
+          <button type="button" class="btn-refresh" style="padding:6px 11px;font-size:11px;" onclick="closeAllGamesView()">← Zurück</button>
+        </div>
+
+        <div class="card">
+          <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;gap:6px;">
+            <button type="button" class="filter-btn" style="max-width:40px;" onclick="if(allGamesMd>1){allGamesMd--;render();}" ${md <= 1 ? 'disabled' : ''}>◀</button>
+            <select onchange="allGamesMd=Number(this.value);render();" style="font-size:13px;font-weight:900;border:none;background:transparent;color:#111827;cursor:pointer;">
+              ${Array.from({ length: 34 }, (_, i) => i + 1).map(n => `<option value="${n}" ${n === md ? 'selected' : ''}>${n}. Spieltag (${store.leagueName})</option>`).join('')}
+            </select>
+            <button type="button" class="filter-btn" style="max-width:40px;" onclick="if(allGamesMd<34){allGamesMd++;render();}" ${md >= 34 ? 'disabled' : ''}>▶</button>
+          </div>
+        </div>
+
+        <div class="md-game-list">
+          ${games.length > 0 ? games.map(g => {
+            const isLive = g.status === 'LIVE';
+            const isFin = g.status === 'FINISHED';
+            return `
+              <div class="md-game-item ${g.isFc ? 'fc-game' : ''}">
+                <div class="md-game-top">
+                  <span>${g.day}, ${g.date} • ${g.time} Uhr</span>
+                  <span class="badge ${isLive ? 'badge-live' : (isFin ? 'badge-gray' : 'badge-amber')}">${isLive ? 'LIVE' : (isFin ? 'Beendet' : 'Geplant')}</span>
+                </div>
+                <div class="md-game-row">
+                  <div class="team-name team-home ${isProMenFcTeam(g.home) ? 'fc-red' : ''}">${g.home}</div>
+                  <div class="md-score-pill ${isLive ? 'live-pill' : (!isFin ? 'sched-pill' : '')}">
+                    ${isFin || isLive ? `${g.hG} : ${g.aG}` : `${g.day} ${g.date.slice(0,5)}<br>${g.time}`}
+                  </div>
+                  <div class="team-name team-away ${isProMenFcTeam(g.away) ? 'fc-red' : ''}">${g.away}</div>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="card"><div class="card-body" style="font-size:12px;color:#6B7280;">Für den ${md}. Spieltag liegen aktuell noch keine Spieldaten von OpenLigaDB vor.</div></div>`}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Tabellenstand nach dem ${md}. Spieltag</span>
+            <span class="badge ${liveInMd ? 'badge-live' : 'badge-gray'}">${liveInMd ? 'LIVE-Echtzeit' : store.leagueName}</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:28px;">#</th>
+                <th class="left">Verein</th>
+                <th>Sp</th>
+                <th>Tore</th>
+                <th>Pkt</th>
+                <th class="right" style="padding-right:10px;"><a href="${TM_LEAGUE_URL}" target="_blank" rel="noopener noreferrer" class="mv-header-link">Marktwert ↗</a></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${standRows.map(r => {
+                const fc = isProMenFcTeam(r.team) || isProMenFcTeam(r.fullName);
+                return `<tr class="${fc ? 'fc-row' : ''}"><td>${r.pos}</td><td class="left" style="max-width:126px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.team}</td><td>${r.sp}</td><td>${r.gf}:${r.ga}</td><td style="font-weight:900;">${r.pts}</td><td class="right" style="padding-right:10px;font-weight:700;white-space:nowrap;"><a href="${fc ? TM_FC_URL : TM_LEAGUE_URL}" target="_blank" rel="noopener noreferrer" class="mv-cell-link">${r.mv}</a></td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function renderAktuell() {
       const feat = getFeaturedMatch(), m = feat.match, isLive = m.status === 'LIVE', isFin = m.status === 'FINISHED';
       const fcRow = store.table.find(r => isProMenFcTeam(r.team) || isProMenFcTeam(r.fullName)) || store.table[12];
       const next = store.matches.find(x => x.status === 'UPCOMING');
       const pokal = [...store.pokal.rounds].reverse().find(r => r.status === 'FINISHED' || r.status === 'LIVE') || store.pokal.rounds[0];
       return `
-        <section class="card"><div class="card-header red"><span>${feat.modeLabel}</span><span class="badge ${isLive ? 'badge-live' : 'badge-light'}">${isLive ? 'LIVE' : (isFin ? 'Abpfiff' : 'Heute')}</span></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(m.home) ? 'fc-red' : ''}">${m.home}</div><div class="center-pill ${isFin || isLive ? '' : 'light-pill'}">${isFin || isLive ? `${m.hG} : ${m.aG}` : `${m.day} ${m.date.slice(0,5)}<br>${m.time} Uhr`}</div><div class="team-name team-away ${isProMenFcTeam(m.away) ? 'fc-red' : ''}">${m.away}</div></div><div class="card-meta"><span>${m.day}, ${m.date} • ${m.time} Uhr • ${m.stadium}</span><button class="card-link" onclick="setTab('ticker')">Ticker →</button></div></div></section>
+        <section class="card"><div class="card-header red"><span>${feat.modeLabel}</span><div style="display:flex;align-items:center;gap:6px;"><button type="button" class="btn-all-games on-red" onclick="openAllGamesForMd(${m.md})">Alle Spiele</button><span class="badge ${isLive ? 'badge-live' : 'badge-light'}">${isLive ? 'LIVE' : (isFin ? 'Abpfiff' : 'Heute')}</span></div></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(m.home) ? 'fc-red' : ''}">${m.home}</div><div class="center-pill ${isFin || isLive ? '' : 'light-pill'}">${isFin || isLive ? `${m.hG} : ${m.aG}` : `${m.day} ${m.date.slice(0,5)}<br>${m.time} Uhr`}</div><div class="team-name team-away ${isProMenFcTeam(m.away) ? 'fc-red' : ''}">${m.away}</div></div><div class="card-meta"><span>${m.day}, ${m.date} • ${m.time} Uhr • ${m.stadium}</span><button class="card-link" onclick="setTab('ticker')">Ticker →</button></div></div></section>
         <section class="card"><div class="card-header"><span>Tabellenposition • ${store.leagueName}</span><span class="badge badge-gray">Nach ${fcRow.sp}. Spieltag</span></div><div class="card-body"><div class="score-row fc-highlight"><div class="team-name team-home fc-red">1. FC Köln</div><div class="center-pill red-pill">${fcRow.pos}. Platz</div><div class="team-name team-away">${fcRow.pts} Punkte</div></div><div class="card-meta"><span>${fcRow.s}S ${fcRow.u}U ${fcRow.n}N • Tore ${fcRow.gf}:${fcRow.ga} • <a href="${TM_FC_URL}" target="_blank" rel="noopener noreferrer" style="color:#ED1C24;font-weight:700;text-decoration:none;">Kaderwert ${fcRow.mv} ↗</a></span><button class="card-link" onclick="setTab('tabelle')">Tabelle →</button></div></div></section>
-        ${next ? `<section class="card"><div class="card-header"><span>Nächstes Spiel • ${next.md}. Spieltag</span><span class="badge badge-gray">${store.leagueName}</span></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(next.home) ? 'fc-red' : ''}">${next.home}</div><div class="center-pill light-pill">${next.day} ${next.date.slice(0,5)}<br>${next.time} Uhr</div><div class="team-name team-away ${isProMenFcTeam(next.away) ? 'fc-red' : ''}">${next.away}</div></div><div class="card-meta"><span>${next.day}, ${next.date} • ${next.time} Uhr • ${next.stadium}</span><button class="card-link" onclick="setTab('spieltage')">Spieltage →</button></div></div></section>` : ''}
+        ${next ? `<section class="card"><div class="card-header"><span>Nächstes Spiel • ${next.md}. Spieltag</span><div style="display:flex;align-items:center;gap:6px;"><button type="button" class="btn-all-games" onclick="openAllGamesForMd(${next.md})">Alle Spiele</button><span class="badge badge-gray">${store.leagueName}</span></div></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(next.home) ? 'fc-red' : ''}">${next.home}</div><div class="center-pill light-pill">${next.day} ${next.date.slice(0,5)}<br>${next.time} Uhr</div><div class="team-name team-away ${isProMenFcTeam(next.away) ? 'fc-red' : ''}">${next.away}</div></div><div class="card-meta"><span>${next.day}, ${next.date} • ${next.time} Uhr • ${next.stadium}</span><button class="card-link" onclick="setTab('spieltage')">Spieltage →</button></div></div></section>` : ''}
         <section class="card"><div class="card-header"><span>Letztes DFB-Pokal-Spiel • ${pokal.roundLabel}</span><span class="badge badge-gray">${pokal.status === 'LIVE' ? 'LIVE' : 'Abpfiff'}</span></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(pokal.home) ? 'fc-red' : ''}">${pokal.home}</div><div class="center-pill">${pokal.hG} : ${pokal.aG}</div><div class="team-name team-away ${isProMenFcTeam(pokal.away) ? 'fc-red' : ''}">${pokal.away}</div></div><div class="card-meta"><span>${pokal.day}, ${pokal.date} • ${pokal.note}</span><button class="card-link" onclick="setTab('pokal')">DFB-Pokal →</button></div></div></section>
         ${renderRelegationCard(true)}`;
     }
@@ -566,7 +785,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="font-size:15px;font-weight:900;">${store.leagueName} • Alle 34 Spieltage</h2><span style="font-size:11px;color:#6B7280;font-weight:700;">1. Herren</span></div>
         <div class="filter-bar"><button class="filter-btn ${scheduleFilter==='alle'?'active':''}" onclick="scheduleFilter='alle';render()">Alle (34)</button><button class="filter-btn ${scheduleFilter==='gespielt'?'active':''}" onclick="scheduleFilter='gespielt';render()">Gespielt (${store.currentMd})</button><button class="filter-btn ${scheduleFilter==='kommend'?'active':''}" onclick="scheduleFilter='kommend';render()">Kommend (${Math.max(0, 34 - store.currentMd)})</button></div>
         ${fcRel ? renderRelegationCard(false) : ''}
-        ${list.map(m => `<div class="card" style="cursor:pointer;" onclick="showTableForMd(${Math.min(m.md, store.currentMd)})"><div class="card-header ${m.status === 'LIVE' ? 'red' : ''}"><span>${m.md}. Spieltag • ${m.day}, ${m.date} • ${m.time} Uhr</span><span class="card-link" style="color:${m.status === 'LIVE' ? '#FFF' : '#ED1C24'};">Tabelle →</span></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(m.home) ? 'fc-red' : ''}">${m.home}</div><div class="center-pill ${m.status === 'FINISHED' || m.status === 'LIVE' ? '' : 'light-pill'}">${m.status === 'FINISHED' || m.status === 'LIVE' ? `${m.hG} : ${m.aG}` : `${m.day} ${m.date.slice(0,5)}<br>${m.time} Uhr`}</div><div class="team-name team-away ${isProMenFcTeam(m.away) ? 'fc-red' : ''}">${m.away}</div></div></div></div>`).join('')}
+        ${list.map(m => `<div class="card" style="cursor:pointer;" onclick="showTableForMd(${Math.min(m.md, store.currentMd)})"><div class="card-header ${m.status === 'LIVE' ? 'red' : ''}"><span>${m.md}. Spieltag • ${m.day}, ${m.date} • ${m.time} Uhr</span><div style="display:flex;align-items:center;gap:6px;" onclick="event.stopPropagation()"><button type="button" class="btn-all-games ${m.status === 'LIVE' ? 'on-red' : ''}" onclick="openAllGamesForMd(${m.md})">Alle Spiele</button><span class="card-link" style="color:${m.status === 'LIVE' ? '#FFF' : '#ED1C24'};" onclick="showTableForMd(${Math.min(m.md, store.currentMd)})">Tabelle →</span></div></div><div class="card-body"><div class="score-row"><div class="team-name team-home ${isProMenFcTeam(m.home) ? 'fc-red' : ''}">${m.home}</div><div class="center-pill ${m.status === 'FINISHED' || m.status === 'LIVE' ? '' : 'light-pill'}">${m.status === 'FINISHED' || m.status === 'LIVE' ? `${m.hG} : ${m.aG}` : `${m.day} ${m.date.slice(0,5)}<br>${m.time} Uhr`}</div><div class="team-name team-away ${isProMenFcTeam(m.away) ? 'fc-red' : ''}">${m.away}</div></div></div></div>`).join('')}
         ${!fcRel ? renderRelegationCard(false) : ''}`;
     }
 
@@ -595,7 +814,8 @@
     function render() {
       const main = document.getElementById('appMain');
       if (!main) return;
-      if (currentTab === 'aktuell') main.innerHTML = renderAktuell();
+      if (currentTab === 'alleSpiele') main.innerHTML = renderAlleSpiele();
+      else if (currentTab === 'aktuell') main.innerHTML = renderAktuell();
       else if (currentTab === 'spieltage') main.innerHTML = renderSpieltage();
       else if (currentTab === 'tabelle') main.innerHTML = renderTabelle();
       else if (currentTab === 'pokal') main.innerHTML = renderPokal();
